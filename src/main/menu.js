@@ -1,6 +1,6 @@
 import { app, Menu } from 'electron';
 
-const VIEWS = [['plugins', 'Plug-ins'], ['history', 'Verlauf'], ['projects', 'Projekte'], ['catalog', 'Entdecken'], ['vault', 'Lizenzen'], ['midi', 'MIDI'], ['sysex', 'SysEx']];
+const VIEWS = [['plugins', 'Plug-ins'], ['history', 'Verlauf'], ['projects', 'Projekte'], ['catalog', 'Entdecken'], ['vault', 'Lizenzen'], ['midi', 'MIDI'], ['sysex', 'SysEx'], ['backup', 'Sicherung']];
 
 /** Menüleiste. `send` schickt den Befehl an die Oberfläche. */
 export function buildMenu(send) {
@@ -15,6 +15,7 @@ export function buildMenu(send) {
     { label: 'Ablage', submenu: [
       item('Plug-ins neu scannen', 'CmdOrCtrl+R', 'scan'), item('Nach Updates suchen', 'CmdOrCtrl+U', 'updates'), line,
       item('Projekte prüfen …', 'CmdOrCtrl+O', 'projects'), item('SysEx importieren …', 'CmdOrCtrl+I', 'sysex'), line,
+      item('Jetzt sichern', 'CmdOrCtrl+S', 'backup'), line,
       { role: 'close', label: 'Fenster schließen' },
     ] },
     { label: 'Bearbeiten', submenu: [

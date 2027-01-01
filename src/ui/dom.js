@@ -34,12 +34,13 @@ export async function guarded(button, fn) {
 }
 
 /** Rückfrage; mit `value` zugleich Texteingabe. Liefert null bei Abbruch. */
-export function ask(text, ok, value) {
+export function ask(text, ok, value, type = 'text') {
   const dialog = $('dialog');
   const input = $('dialog-input');
   $('dialog-text').textContent = text;
   $('dialog-ok').textContent = ok;
   input.hidden = value === undefined;
+  input.type = type;
   input.value = value ?? '';
   dialog.returnValue = '';
   // Enter soll bestätigen, nicht den ersten Knopf (Abbrechen) auslösen.

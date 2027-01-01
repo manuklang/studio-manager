@@ -95,6 +95,21 @@ try {
   await page.click('#sysex-rows tr:has-text("DX7")');
   await page.waitForSelector('.voices');
   await shot('sysex');
+  const target = path.join(dir, 'root/Volumes/Studio-SSD/Sicherungen');
+  await fs.mkdir(target, { recursive: true });
+  for (const [day, mac, kind, mb] of [['28', 'Studio', ' automatisch', 84], ['21', 'Studio', ' automatisch', 83], ['18', 'MacBook', '', 41], ['14', 'Studio', ' automatisch', 79]]) {
+    const file = await fs.open(path.join(target, `Studio Manager ${mac} 2026-12-${day} 18-05-00${kind}.tar.gz`), 'w');
+    await file.truncate(mb * 1e6);
+    await file.close();
+  }
+  await dialog(target);
+  await page.click('nav [data-view=backup]');
+  await page.click('#backup-choose');
+  await page.fill('#backup-password', 'demo');
+  await page.click('#backup-password-save');
+  await page.waitForSelector('#backup-licences:has-text("verschlüsselt")');
+  await page.evaluate(() => { document.getElementById('backup-every').value = 'week'; document.getElementById('toast').hidden = true; });
+  await shot('sicherung');
 } finally {
   await app.close();
   await fs.rm(dir, { recursive: true, force: true });

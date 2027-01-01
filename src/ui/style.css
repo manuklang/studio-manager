@@ -70,7 +70,7 @@ footer { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(
 .split.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .scroll { flex: 1; overflow: auto; min-height: 0; padding: 0 8px 8px; }
 aside { overflow: auto; padding: 16px; border-radius: 22px; }
-aside, #vault-form { display: flex; flex-direction: column; gap: 12px; }
+aside, #vault-form, #backup-form { display: flex; flex-direction: column; gap: 12px; }
 .bar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding: 12px 16px; border-radius: 22px; }
 .bar select { width: 150px; }
 
@@ -132,6 +132,8 @@ td .muted { font-size: 12px; }
 .tags { margin: 3px 0 0 28px; }
 .serial { user-select: text; overflow-wrap: anywhere; }
 #vault .actions { flex-wrap: nowrap; justify-content: flex-end; }
+
+#backup td .actions { flex-wrap: nowrap; justify-content: flex-end; }
 #catalog td:nth-child(2) { max-width: 60ch; }
 
 /* ---------- Farbe mit Bedeutung ---------- */

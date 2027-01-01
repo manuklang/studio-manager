@@ -1,3 +1,4 @@
+import { initBackup } from './backup.js';
 import { initCatalog } from './catalog.js';
 import { $ } from './dom.js';
 import { initHistory } from './history.js';
@@ -25,6 +26,7 @@ const COMMANDS = {
   updates: () => { show('plugins'); $('plugin-updates').click(); },
   projects: () => { show('projects'); $('project-open').click(); },
   sysex: () => { show('sysex'); $('sysex-import').click(); },
+  backup: () => { show('backup'); $('backup-run').click(); },
   panic: () => $('panic').click(),
   search: () => document.querySelector('main > section:not([hidden]) input[type=search]')?.select(),
 };
@@ -57,3 +59,4 @@ initVault();
 initPlugins();
 initSysex();
 initMidi();
+initBackup();

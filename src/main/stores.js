@@ -5,6 +5,7 @@ import { diffPlugins, readSnapshot } from '../shared/snapshots.js';
 
 const ID = /^[0-9a-f-]{36}$/;
 const MAX_AUTO = 100;
+const FIELDS = ['product', 'vendor', 'account', 'serial', 'note'];
 
 export async function writeAtomic(file, data) {
   await fs.mkdir(path.dirname(file), { recursive: true });
@@ -31,8 +32,7 @@ export class Snapshots {
     }
     return out.sort((a, b) => b.created.localeCompare(a.created));
   }
-  async add(snapshot) {
-    const id = randomUUID();
+  async add(snapshot, id = randomUUID()) {
     await writeAtomic(this.file(id), JSON.stringify(snapshot));
     return id;
   }
@@ -61,12 +61,25 @@ export class Vault {
 
   /** Ohne Seriennummern; die gibt es nur einzeln über `secret`. */
   list() { return this.#run(async () => (await this.#load()).map(({ serial, ...rest }) => ({ ...rest, hasSerial: Boolean(serial) }))); }
+  /** Alles samt Seriennummern, nur für die verschlüsselte Sicherung. */
+  all() { return this.#run(() => this.#load()); }
+  /** Ergänzt Einträge aus einer Sicherung; vorhandene bleiben unverändert. Liefert die Zahl der neuen. */
+  restore(saved) {
+    return this.#run(async () => {
+      const entries = await this.#load();
+      const fresh = (Array.isArray(saved) ? saved : [])
+        .filter((e) => ID.test(e?.id) && e.product && !entries.some((o) => o.id === e.id))
+        .map((e) => ({ id: e.id, ...Object.fromEntries(FIELDS.map((key) => [key, String(e[key] ?? '').slice(0, 2000)])) }));
+      if (fresh.length) await this.#save([...entries, ...fresh]);
+      return fresh.length;
+    });
+  }
   secret(id) { return this.#run(async () => (await this.#load()).find((e) => e.id === id)?.serial ?? ''); }
   /** Neuer Eintrag oder, mit `id`, eine Änderung. Eine leere Seriennummer lässt beim Ändern die alte stehen. */
   save(input, id = null) {
     return this.#run(async () => {
       const entry = { id: id ?? randomUUID() };
-      for (const key of ['product', 'vendor', 'account', 'serial', 'note']) entry[key] = String(input[key] ?? '').trim().slice(0, 2000);
+      for (const key of FIELDS) entry[key] = String(input[key] ?? '').trim().slice(0, 2000);
       if (!entry.product) throw new Error('Der Name des Produkts fehlt.');
       const entries = await this.#load();
       if (id) {

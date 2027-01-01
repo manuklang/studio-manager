@@ -30,16 +30,18 @@ du den Katalog lädst oder Updates suchst.
 | Entdecken | Freie Plug-ins aus dem Register [Open Audio Stack](https://github.com/open-audio-stack/open-audio-stack-registry); dient auch dem Update-Check |
 | Lizenzen | Seriennummern verschlüsselt ablegen, bearbeiten, durchsuchen; der Schlüssel liegt im macOS-Schlüsselbund |
 | MIDI | Geräte verbinden mit Kanal, Transposition, Tastenbereich, Clock- und SysEx-Filter; Szenen, Monitor, Panic, Schutz vor Rückkopplung |
+| Sicherung | Tags, Favoriten, MIDI-Verbindungen, Szenen, SysEx-Dumps, Verlauf, Projektliste und Presets in eine Datei sichern, von Hand, täglich oder wöchentlich; Lizenzen auf Wunsch mit Passwort verschlüsselt; Zurückspielen ergänzt nur, was fehlt |
 | SysEx | Dumps aufnehmen, importieren, vergleichen und senden; Geräte abfragen; Soundnamen aus DX7-Bänken lesen |
 
 Projekte, Ordner und `.syx`- oder `.mid`-Dateien kannst du auch ins Fenster ziehen.
 
 | Taste | Wirkung |
 | --- | --- |
-| `⌘1` bis `⌘7` | Bereich wechseln |
+| `⌘1` bis `⌘8` | Bereich wechseln |
 | `⌘F` | Suchen |
 | `⌘R` / `⌘U` | Neu scannen / Updates suchen |
 | `⌘O` / `⌘I` | Projekte prüfen / SysEx importieren |
+| `⌘S` | Jetzt sichern |
 | `⌘.` | Panic: alle Noten stoppen |
 
 ## Grenzen
@@ -48,6 +50,8 @@ Projekte, Ordner und `.syx`- oder `.mid`-Dateien kannst du auch ins Fenster zieh
 - Plug-ins werden nicht heruntergeladen oder installiert; die App öffnet die Website des Herstellers.
 - Die Projektprüfung vergleicht Namen. Umbenannte Plug-ins können fälschlich als fehlend erscheinen.
 - Eigene virtuelle MIDI-Anschlüsse kann die App nicht anlegen. Dafür gibt es den IAC-Treiber im Audio-MIDI-Setup.
+- Die Sicherung enthält keine Plug-ins und keine Projektdateien, nur deren Listen. Presets kommen aus `~/Library/Audio/Presets`; was
+  Hersteller woanders ablegen, ist nicht dabei. Automatisch gesichert wird nur, während die App läuft.
 - Plug-ins in eine DAW-Spur laden kann sie nicht.
 
 ## Stand der Tests

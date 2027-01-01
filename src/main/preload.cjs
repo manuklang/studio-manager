@@ -14,5 +14,6 @@ contextBridge.exposeInMainWorld('studio', {
   projects: { load: call('projects:load'), refresh: call('projects:refresh'), open: call('projects:open') },
   catalog: { get: call('catalog:get'), open: call('catalog:open') },
   vault: { list: call('vault:list'), save: call('vault:save'), remove: call('vault:remove'), secret: call('vault:secret'), copy: call('vault:copy') },
+  backup: { state: call('backup:state'), configure: call('backup:configure'), folder: call('backup:folder'), create: call('backup:create'), open: call('backup:open'), close: call('backup:close'), restore: call('backup:restore'), reveal: call('backup:reveal'), remove: call('backup:remove') },
   sysex: { list: call('sysex:list'), read: call('sysex:read'), add: call('sysex:add'), update: call('sysex:update'), remove: call('sysex:remove'), import: call('sysex:import'), export: call('sysex:export') },
 });

@@ -1,7 +1,7 @@
 {
   "name": "studio-manager",
   "productName": "Studio Manager",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Plug-in-, MIDI- und SysEx-Verwaltung für macOS",
   "private": true,
   "type": "module",
