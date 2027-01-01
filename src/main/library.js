@@ -60,6 +60,23 @@ export class SysexLibrary {
     });
   }
 
+  /** Nimmt einen Dump aus einer Sicherung unter seiner alten ID auf. Liefert false, wenn es ihn schon gibt. */
+  restore(saved, bytes) {
+    return this.#run(async () => {
+      const entries = await this.#load();
+      const file = this.file(saved.id);
+      if (entries.some((e) => e.id === saved.id)) return false;
+      const { messages, skipped } = splitSysex(new Uint8Array(bytes));
+      if (!messages.length || skipped) return false;
+      const entry = this.#describe(saved.id, String(saved.name ?? '').slice(0, 200) || 'Ohne Namen', bytes);
+      entry.note = String(saved.note ?? '').slice(0, 5000);
+      if (!Number.isNaN(Date.parse(saved.created))) entry.created = new Date(saved.created).toISOString();
+      await fs.writeFile(file, bytes);
+      await this.#save([...entries, entry]);
+      return true;
+    });
+  }
+
   update(id, { name, note }) {
     return this.#run(async () => {
       const entries = await this.#load();

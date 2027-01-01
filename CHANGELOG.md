@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.3.0
+
+- Sicherung: Tags, Favoriten, MIDI-Verbindungen, Szenen, SysEx-Dumps, Verlauf, Projektliste und Presets in einer Datei.
+  Von Hand, täglich oder wöchentlich; von den automatischen bleiben die letzten zehn.
+- Lizenzen sind auf Wunsch dabei, mit einem Passwort verschlüsselt.
+- Zurückspielen ergänzt nur, was fehlt, auch auf einem neuen Mac. Vorhandenes bleibt unverändert.
+
 ## 0.2.0
 
 - Neues Aussehen im Stil von DJBOX, Auto-Tagger und Swifty: Indigo-Oberfläche mit Magenta, Schrift Rubik, runde Knöpfe,

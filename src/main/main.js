@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { Backups } from './backup.js';
 import { movePlugin, pluginRoots, scanPlugins, togglePath } from './scanner.js';
 import { SysexLibrary } from './library.js';
 import { readProjects } from './projects.js';
@@ -21,7 +22,8 @@ const page = path.join(here, '../ui/index.html');
 // Tests zeigen auf einen nachgebauten Mac und eigene Daten.
 const testDir = process.env.STUDIO_MANAGER_TEST_DIR;
 if (testDir) app.setPath('userData', path.join(testDir, 'data'));
-const roots = pluginRoots(testDir ? { root: path.join(testDir, 'root'), home: path.join(testDir, 'home') } : { home: os.homedir() });
+const home = testDir ? path.join(testDir, 'home') : os.homedir();
+const roots = pluginRoots(testDir ? { root: path.join(testDir, 'root'), home } : { home });
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -51,6 +53,8 @@ function registerIpc() {
   const vault = new Vault(path.join(app.getPath('userData'), 'lizenzen.bin'), safeStorage);
   const catalogFile = path.join(app.getPath('userData'), 'katalog.json');
   const host = os.hostname().replace(/\.local$/, '');
+  const backups = new Backups({ dir: app.getPath('userData'), audio: path.join(home, 'Library/Audio'), host, library, snapshots, vault, crypto: safeStorage });
+  app.on('will-quit', () => { backups.close(); });
   let catalog = null;
   // Gemerkt werden die gewählten Ordner und das Ergebnis, damit die Liste nach dem Start gleich da ist.
   const projectFile = path.join(app.getPath('userData'), 'projekte.json');
@@ -147,6 +151,23 @@ function registerIpc() {
       clipboard.writeText(serial);
       setTimeout(() => { if (clipboard.readText() === serial) clipboard.clear(); }, 60000);
     },
+    'backup:state': () => backups.state(),
+    'backup:configure': (changes) => backups.configure({ every: changes.every, presets: changes.presets, password: changes.password }),
+    async 'backup:folder'() {
+      const { filePaths } = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'], message: 'Ordner für Sicherungen, am besten auf einem anderen Laufwerk' });
+      if (filePaths[0]) await backups.configure({ folder: filePaths[0] });
+      return Boolean(filePaths[0]);
+    },
+    'backup:create': (settings, auto) => backups.create(settings, auto === true),
+    async 'backup:open'(name) {
+      if (name) return backups.open(await backups.file(name));
+      const { filePaths } = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Sicherung', extensions: ['gz'] }] });
+      return filePaths[0] ? backups.open(filePaths[0]) : null;
+    },
+    'backup:close': () => backups.close(),
+    'backup:restore': (password) => backups.restore(password),
+    async 'backup:reveal'(name) { shell.showItemInFolder(await backups.file(name)); },
+    async 'backup:remove'(name) { await shell.trashItem(await backups.file(name)); },
     'sysex:list': () => library.list(),
     'sysex:read': async (id) => new Uint8Array(await library.read(id)),
     'sysex:add': (name, bytes) => library.add(name, Buffer.from(bytes)),

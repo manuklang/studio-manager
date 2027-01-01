@@ -24,6 +24,8 @@
     <h2>Geräte</h2>
     <button data-view="midi" data-icon="midi">MIDI</button>
     <button data-view="sysex" data-icon="sysex">SysEx</button>
+    <h2>Daten</h2>
+    <button data-view="backup" data-icon="backup">Sicherung</button>
   </nav>
 
   <main>
@@ -196,6 +198,38 @@
           </div>
         </div>
         <aside id="sysex-detail"></aside>
+      </div>
+    </section>
+
+    <section id="backup" hidden>
+      <div class="split">
+        <div class="card">
+          <header>
+            <h2>Sicherungen</h2><span class="grow" id="backup-count" role="status"></span>
+            <button id="backup-open" data-icon="import">Datei öffnen</button>
+            <button id="backup-run" class="primary" data-icon="backup">Jetzt sichern</button>
+          </header>
+          <div class="scroll">
+            <table><thead><tr><th>Gesichert</th><th>Mac</th><th class="num">Größe</th><th></th></tr></thead><tbody id="backup-rows"></tbody></table>
+            <p class="empty" id="backup-empty"></p>
+          </div>
+        </div>
+        <aside>
+          <h2>Einstellungen</h2>
+          <div class="item">
+            <h3>Ordner</h3>
+            <p class="path" id="backup-folder"></p>
+            <div class="actions"><button id="backup-choose" data-icon="folder">Ordner wählen</button></div>
+          </div>
+          <label>Automatisch sichern<select id="backup-every"><option value="off">Aus</option><option value="day">Täglich</option><option value="week">Wöchentlich</option></select></label>
+          <label class="check"><input type="checkbox" id="backup-presets">Presets mitsichern</label>
+          <form id="backup-form">
+            <label>Passwort für Lizenzen<input id="backup-password" type="password" autocomplete="off"></label>
+            <div class="actions"><button id="backup-password-save" data-icon="save">Passwort sichern</button><button type="button" id="backup-password-clear" hidden>Entfernen</button></div>
+          </form>
+          <p class="note" id="backup-licences"></p>
+          <p class="muted">Gesichert werden Tags, Favoriten, MIDI-Verbindungen, Szenen, SysEx-Dumps, Verlauf und Projektliste. Die Plug-ins selbst sind nicht dabei.</p>
+        </aside>
       </div>
     </section>
   </main>

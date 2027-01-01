@@ -171,10 +171,41 @@ try {
   // Verbindungen, Dumps und geprüfte Projekte überstehen einen Neustart der Oberfläche
   await page.reload();
   await page.waitForFunction(() => document.querySelectorAll('#sysex-rows tr').length === 3 && document.querySelectorAll('.route').length === 1 && document.querySelectorAll('#project-rows tr').length === 1);
+
+  // Sicherung anlegen, Daten verlieren, zurückspielen
+  const target = path.join(dir, 'sicherungen');
+  await fs.mkdir(target);
+  await app.evaluate(({ dialog }, folder) => { dialog.showOpenDialog = async () => ({ filePaths: [folder] }); }, target);
+  await page.click('nav button[data-view=backup]');
+  await page.click('#backup-choose');
+  await page.waitForSelector('#backup-folder:has-text("sicherungen")');
+  await page.fill('#backup-password', 'studio');
+  await page.click('#backup-password-save');
+  await page.waitForSelector('#backup-licences:has-text("verschlüsselt")');
+  await page.click('#backup-run');
+  await page.waitForSelector('#backup-rows tr');
+  await page.waitForSelector('#toast:has-text("3 SysEx-Dumps"):has-text("1 Lizenz")');
+  await page.selectOption('#backup-every', 'day');
+  await shot('sicherung');
+  await page.click('nav button[data-view=vault]');
+  await page.click('#vault-rows [aria-label=Löschen]');
+  await confirm();
+  await page.waitForFunction(() => !document.querySelector('#vault-rows tr'));
+  await page.evaluate(() => { localStorage.removeItem('tags'); localStorage.removeItem('scenes'); });
+  await page.click('nav button[data-view=backup]');
+  await page.click('#backup-rows button:has-text("Zurückspielen")');
+  await page.waitForSelector('#dialog-text:has-text("Ergänzt wird nur")');
+  await confirm();
+  await page.waitForSelector('#toast:has-text("Zurückgespielt: 1 Lizenz")');
+  assert.deepEqual(await page.evaluate(() => [Object.values(JSON.parse(localStorage.tags)), Object.keys(JSON.parse(localStorage.scenes)), JSON.parse(localStorage.routes).length]), [[['Mastering', 'EQ']], ['Live'], 1]);
   assert.deepEqual(problems, []);
+  // Lange Mac-Namen ohne Leerzeichen dürfen die Liste nicht verbreitern
+  await fs.writeFile(path.join(target, 'Studio Manager MaximilianesMacBookPro 2026-12-24 18-00-00 automatisch.tar.gz'), '');
+  await page.click('nav button[data-view=backup]');
+  await page.waitForSelector('#backup-rows tr:has-text("MaximilianesMacBookPro")');
   // Im kleinsten Fenster darf in keinem Bereich etwas aus seinem Panel ragen.
   await page.setViewportSize({ width: 940, height: 600 });
-  for (const view of ['plugins', 'history', 'projects', 'catalog', 'vault', 'midi', 'sysex']) {
+  for (const view of ['plugins', 'history', 'projects', 'catalog', 'vault', 'midi', 'sysex', 'backup']) {
     await page.click(`nav [data-view=${view}]`);
     await shot(`klein-${view}`);
     const over = await page.evaluate(() => [...document.querySelectorAll('#topbar, main header, .bar, #vault-form, #route-form, .route, aside, .card .scroll')]
