@@ -2,21 +2,29 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
   <title>Studio Manager</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="topbar">
+    <h1><img src="logo.svg" alt="" width="22" height="22">Studio Manager</h1>
+    <div class="display"><span>Plug-ins <b id="display-total">–</b></span><span>Auffällig <b id="display-findings">–</b></span><span>Updates <b id="display-updates">–</b></span></div>
+    <div class="top-actions">
+      <div id="midi-state" role="status"></div>
+      <button id="panic" class="danger" data-icon="stop" title="Alle Noten auf allen Ausgängen stoppen">Panic</button>
+    </div>
+  </div>
   <nav aria-label="Bereiche">
-    <h1>Studio Manager</h1>
-    <button data-view="plugins" aria-current="page">Plug-ins</button>
-    <button data-view="history">Verlauf</button>
-    <button data-view="projects">Projekte</button>
-    <button data-view="catalog">Entdecken</button>
-    <button data-view="vault">Lizenzen</button>
-    <button data-view="midi">MIDI</button>
-    <button data-view="sysex">SysEx</button>
-    <p id="midi-state" role="status"></p>
+    <h2>Sammlung</h2>
+    <button data-view="plugins" data-icon="plugins" aria-current="page">Plug-ins</button>
+    <button data-view="history" data-icon="history">Verlauf</button>
+    <button data-view="projects" data-icon="projects">Projekte</button>
+    <button data-view="catalog" data-icon="catalog">Entdecken</button>
+    <button data-view="vault" data-icon="vault">Lizenzen</button>
+    <h2>Geräte</h2>
+    <button data-view="midi" data-icon="midi">MIDI</button>
+    <button data-view="sysex" data-icon="sysex">SysEx</button>
   </nav>
 
   <main>
@@ -33,9 +41,9 @@
           <option value="off">Deaktiviert</option>
         </select>
         <span class="grow" id="plugin-count" role="status"></span>
-        <button id="plugin-updates">Updates suchen</button>
-        <button id="plugin-export">CSV exportieren</button>
-        <button id="plugin-scan" class="primary">Neu scannen</button>
+        <button id="plugin-updates" data-icon="update">Updates suchen</button>
+        <button id="plugin-export" data-icon="export">CSV exportieren</button>
+        <button id="plugin-scan" data-icon="refresh" class="primary">Neu scannen</button>
       </header>
       <div class="split">
         <div class="scroll">
@@ -51,10 +59,10 @@
         <label>Früher<select id="history-a"></select></label>
         <label>Später<select id="history-b"></select></label>
         <span class="grow"></span>
-        <button id="history-save">Stand sichern</button>
-        <button id="history-export">Exportieren</button>
-        <button id="history-import">Importieren</button>
-        <button id="history-remove" class="danger">Löschen</button>
+        <button id="history-save" data-icon="save">Stand sichern</button>
+        <button id="history-export" data-icon="export">Exportieren</button>
+        <button id="history-import" data-icon="import">Importieren</button>
+        <button id="history-remove" data-icon="trash" class="danger">Löschen</button>
       </header>
       <div class="scroll">
         <table><thead><tr><th>Änderung</th><th>Plug-in</th><th>Format</th><th>Früher</th><th>Später</th></tr></thead><tbody id="history-rows"></tbody></table>
@@ -65,7 +73,7 @@
     <section id="projects" hidden>
       <header>
         <p class="grow" id="project-count" role="status">Liest Ableton-Live-Sets (.als) und REAPER-Projekte (.rpp), ohne sie zu öffnen.</p>
-        <button id="project-open" class="primary">Projekte prüfen</button>
+        <button id="project-open" data-icon="folder" class="primary">Projekte prüfen</button>
       </header>
       <div class="split">
         <div class="scroll">
@@ -96,7 +104,7 @@
         <label>Konto oder E-Mail<input name="account"></label>
         <label>Seriennummer<input name="serial" type="password" autocomplete="off"></label>
         <label>Notiz<input name="note"></label>
-        <button class="primary">Sichern</button>
+        <button class="primary" data-icon="save">Sichern</button>
       </form>
       <div class="scroll">
         <table><thead><tr><th>Produkt</th><th>Hersteller</th><th>Konto</th><th>Seriennummer</th><th>Notiz</th><th></th></tr></thead><tbody id="vault-rows"></tbody></table>
@@ -110,14 +118,13 @@
           <header>
             <h2 class="grow">Verbindungen</h2>
             <select id="scene-list" aria-label="Szene laden"></select>
-            <button id="scene-save">Szene sichern</button>
-            <button id="scene-delete">Szene löschen</button>
-            <button id="panic" class="danger">Panic</button>
+            <button id="scene-save" data-icon="save">Sichern</button>
+            <button id="scene-delete" class="icon-only" data-icon="trash" title="Szene löschen" aria-label="Szene löschen"></button>
           </header>
           <form id="route-form">
-            <label>Von<select id="route-from" required></select></label>
-            <label>Nach<select id="route-to" required></select></label>
-            <button class="primary">Verbinden</button>
+            <label><span class="port"><span class="badge in" aria-hidden="true">IN</span>Von</span><select id="route-from" required></select></label>
+            <label><span class="port"><span class="badge out" aria-hidden="true">OUT</span>Nach</span><select id="route-to" required></select></label>
+            <button class="primary" data-icon="link">Verbinden</button>
           </form>
           <div class="scroll" id="routes"></div>
         </div>
@@ -128,8 +135,8 @@
             <select id="monitor-kind" aria-label="Art">
               <option value="all">Alles ohne Clock</option><option value="note">Noten</option><option value="cc">Controller</option><option value="program">Programmwechsel</option><option value="sysex">SysEx</option><option value="clock">Clock</option>
             </select>
-            <button id="monitor-pause" aria-pressed="false">Pause</button>
-            <button id="monitor-clear">Leeren</button>
+            <button id="monitor-pause" class="icon-only" data-icon="pause" title="Anhalten" aria-label="Anhalten"></button>
+            <button id="monitor-clear" class="icon-only" data-icon="trash" title="Leeren" aria-label="Leeren"></button>
           </header>
           <div class="scroll">
             <table class="mono"><thead><tr><th>Zeit</th><th>Eingang</th><th>Kanal</th><th>Art</th><th>Inhalt</th></tr></thead><tbody id="monitor-rows"></tbody></table>
@@ -141,13 +148,13 @@
 
     <section id="sysex" hidden>
       <header>
-        <label>Eingang<select id="sysex-in"></select></label>
-        <button id="sysex-record">Aufnehmen</button>
-        <label>Ausgang<select id="sysex-out"></select></label>
+        <label><span class="port"><span class="badge in" aria-hidden="true">IN</span>Eingang</span><select id="sysex-in"></select></label>
+        <button id="sysex-record" data-icon="record">Aufnehmen</button>
+        <label><span class="port"><span class="badge out" aria-hidden="true">OUT</span>Ausgang</span><select id="sysex-out"></select></label>
         <label>Pause zwischen Nachrichten<span class="unit"><input id="sysex-gap" type="number" min="0" max="5000" value="100"> ms</span></label>
-        <button id="sysex-identify">Gerät abfragen</button>
+        <button id="sysex-identify" data-icon="device">Gerät abfragen</button>
         <span class="grow"></span>
-        <button id="sysex-import">Importieren</button>
+        <button id="sysex-import" data-icon="import">Importieren</button>
       </header>
       <p id="sysex-status" role="status"></p>
       <div class="split">

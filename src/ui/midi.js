@@ -1,6 +1,7 @@
 import { createRateGuard, decode, findPort, transform } from '../shared/midi.js';
 import { hex } from '../shared/sysex.js';
 import { $, ask, el, fillPorts, guarded, toast } from './dom.js';
+import { icon, setLabel } from './icons.js';
 
 const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 
@@ -86,16 +87,18 @@ function channelSelect(label, value, zero, onchange) {
   return el('label', {}, label, select);
 }
 
+const badge = (kind) => el('span', { className: `badge ${kind}`, title: kind === 'in' ? 'Eingang' : 'Ausgang' }, kind.toUpperCase());
+
 function renderRoutes() {
   const box = $('routes');
   if (!routes.length) { box.replaceChildren(el('p', { className: 'empty' }, 'Noch keine Verbindung. Wähl oben Eingang und Ausgang.')); return; }
   box.replaceChildren(...routes.map((r) => {
     const missing = [[inputs(), r.from], [outputs(), r.to]].filter(([ports, ref]) => !findPort(ports, ref)).map(([, ref]) => ref.name);
-    const check = (key, label) => el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: r[key], onchange: (e) => change(r, key, e.target.checked) }), label);
-    return el('div', { className: 'route' },
-      el('div', { className: 'route-head' }, el('strong', {}, `${r.from.name} → ${r.to.name}`), check('on', 'Aktiv'),
-        el('button', { onclick: () => { silenceRoute(r); routes = routes.filter((x) => x !== r); save(); renderRoutes(); } }, 'Entfernen')),
-      missing.length > 0 && el('p', { className: 'warn' }, `Nicht angeschlossen: ${missing.join(', ')}`),
+    const check = (key, label) => el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: r[key], onchange: (e) => { change(r, key, e.target.checked); if (key === 'on') e.target.closest('.route').classList.toggle('idle', !r.on); } }), label);
+    return el('div', { className: r.on ? 'route' : 'route idle' },
+      el('div', { className: 'route-head' }, el('strong', { className: 'cable' }, el('span', { className: 'port' }, badge('in'), r.from.name), el('i'), el('span', { className: 'port' }, badge('out'), r.to.name)), check('on', 'Aktiv'),
+        el('button', { className: 'icon-only', title: 'Verbindung entfernen', 'aria-label': 'Verbindung entfernen', onclick: () => { silenceRoute(r); routes = routes.filter((x) => x !== r); save(); renderRoutes(); } }, icon('trash'))),
+      missing.length > 0 && el('p', { className: 'note warn' }, icon('warning'), `Nicht angeschlossen: ${missing.join(', ')}`),
       el('div', { className: 'route-rules' },
         channelSelect('Hört auf', r.fromChannel, 'Alle Kanäle', (v) => change(r, 'fromChannel', v)),
         channelSelect('Sendet auf', r.toChannel, 'Unverändert', (v) => change(r, 'toChannel', v)),
@@ -153,7 +156,7 @@ function refreshPorts() {
   fillPorts($('monitor-port'), inputs(), 'Alle Eingänge');
   fillPorts($('sysex-in'), inputs(), 'Alle Eingänge');
   fillPorts($('sysex-out'), outputs(), 'Ausgang wählen');
-  $('midi-state').textContent = `MIDI: ${inputs().length} Eingänge, ${outputs().length} Ausgänge`;
+  $('midi-state').replaceChildren(...[['in', inputs()], ['out', outputs()]].map(([kind, ports]) => el('span', { title: ports.map((p) => p.name).join(', ') }, badge(kind), el('b', {}, ports.length))));
   renderRoutes();
 }
 
@@ -163,7 +166,7 @@ export async function initMidi() {
   renderRoutes();
   setInterval(flushMonitor, 60);
   $('monitor-clear').addEventListener('click', () => { pending = []; $('monitor-rows').replaceChildren(); $('monitor-empty').hidden = false; });
-  $('monitor-pause').addEventListener('click', (e) => { paused = !paused; e.currentTarget.setAttribute('aria-pressed', paused); e.currentTarget.textContent = paused ? 'Fortsetzen' : 'Pause'; });
+  $('monitor-pause').addEventListener('click', (e) => { paused = !paused; setLabel(e.currentTarget, paused ? 'play' : 'pause', paused ? 'Fortsetzen' : 'Anhalten'); });
   await guarded(null, async () => {
     try {
       access = await navigator.requestMIDIAccess({ sysex: true });

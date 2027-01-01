@@ -172,6 +172,7 @@ function createWindow() {
     width: 1240, height: 800, minWidth: 940, minHeight: 600,
     backgroundColor: '#0a0c11',
     titleBarStyle: 'hiddenInset',
+    trafficLightPosition: { x: 14, y: 14 },
     webPreferences: {
       preload: path.join(here, 'preload.cjs'),
       backgroundThrottling: false, // MIDI-Verbindungen laufen auch im Hintergrund weiter

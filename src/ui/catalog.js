@@ -1,7 +1,9 @@
-import { $, count, el, guarded } from './dom.js';
+import { $, action, count, el, guarded } from './dom.js';
+import { icon, setLabel } from './icons.js';
 import { current, loadCatalog, onPlugins } from './plugins.js';
 
 const MAX = 200;
+const KINDS = { instrument: 'Instrument', effect: 'Effekt' };
 
 function render() {
   const { catalog, groups } = current();
@@ -13,10 +15,10 @@ function render() {
     return words.every((w) => text.includes(w));
   });
   $('catalog-rows').replaceChildren(...hits.slice(0, MAX).map((e) => el('tr', {},
-    el('td', {}, e.name, el('div', { className: 'muted' }, e.author)), el('td', {}, e.description), el('td', {}, e.version), el('td', {}, e.license),
-    el('td', {}, el('button', { onclick: () => guarded(null, () => studio.catalog.open(e.slug)) }, 'Website')))));
+    el('td', {}, el('div', { className: 'name' }, icon(e.type in KINDS ? e.type : 'plugins', { label: KINDS[e.type], className: 'kind' }), el('div', {}, e.name, el('div', { className: 'muted' }, e.author)))), el('td', {}, e.description), el('td', {}, e.version), el('td', {}, e.license),
+    el('td', {}, action('open', 'Website', { onclick: () => guarded(null, () => studio.catalog.open(e.slug)) })))));
   $('catalog-count').textContent = catalog ? `${count(hits.length, 'Plug-in', 'Plug-ins')}${hits.length > MAX ? `, die ersten ${MAX} werden gezeigt` : ''}, Stand ${new Date(catalog.loaded).toLocaleDateString('de')}` : '';
-  $('catalog-load').textContent = catalog ? 'Aktualisieren' : 'Katalog laden';
+  setLabel($('catalog-load'), catalog ? 'refresh' : 'import', catalog ? 'Aktualisieren' : 'Katalog laden');
   $('catalog-empty').hidden = hits.length > 0;
   $('catalog-empty').textContent = catalog ? 'Kein Plug-in passt zur Suche.' : 'Der Katalog „Open Audio Stack“ sammelt freie Plug-ins. Er wird erst geladen, wenn du auf „Katalog laden“ klickst; deine Plug-in-Liste bleibt dabei auf dem Mac.';
 }

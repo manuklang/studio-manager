@@ -1,7 +1,9 @@
 import { checkProject } from '../shared/projects.js';
 import { $, count, el, guarded, row } from './dom.js';
 import { current, onPlugins } from './plugins.js';
+import { icon } from './icons.js';
 
+const ICONS = { ok: 'check', disabled: 'power', other: 'warning', missing: 'clear' };
 const TEXT = {
   ok: () => 'vorhanden',
   disabled: () => 'deaktiviert',
@@ -24,7 +26,7 @@ function render() {
   $('project-detail').replaceChildren(
     el('div', {}, el('h2', {}, p.name), el('p', { className: 'path' }, p.path)),
     ...[...p.open, ...p.result.filter((u) => u.status === 'ok')].map((u) => el('div', { className: 'item' },
-      el('h3', {}, `${u.name} (${u.format})`), el('p', { className: u.status === 'missing' ? 'bad' : u.status === 'ok' ? 'ok' : 'warn' }, TEXT[u.status](u)))),
+      el('h3', {}, `${u.name} (${u.format})`), el('p', { className: `note ${u.status === 'missing' ? 'bad' : u.status === 'ok' ? 'ok' : 'warn'}` }, icon(ICONS[u.status]), TEXT[u.status](u)))),
     el('p', { className: 'muted' }, 'Verglichen werden Namen und Dateinamen. Hat ein Hersteller ein Plug-in umbenannt, kann es hier fälschlich fehlen.'));
 }
 

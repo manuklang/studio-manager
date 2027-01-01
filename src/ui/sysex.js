@@ -1,5 +1,6 @@
 import { countDifferences, hexRows, IDENTITY_REQUEST, joinMessages, manufacturer, parseIdentity, splitSysex } from '../shared/sysex.js';
-import { count, $, ask, el, guarded, row, size, toast } from './dom.js';
+import { $, action, ask, count, el, guarded, row, size, toast } from './dom.js';
+import { setLabel } from './icons.js';
 import { onMessage, outputs } from './midi.js';
 
 let entries = [];
@@ -52,9 +53,9 @@ async function renderDetail() {
     el('label', {}, 'Name', el('input', { value: entry.name, onchange: async (e) => { await update({ name: e.target.value }); await refresh(); } })),
     el('label', {}, 'Notiz', el('textarea', { value: entry.note, onchange: (e) => update({ note: e.target.value }) })),
     el('div', { className: 'actions' },
-      el('button', { id: 'sysex-send', className: 'primary', onclick: () => guarded(null, () => send(entry, bytes)) }, sending ? 'Abbrechen' : 'An Gerät senden'),
-      el('button', { onclick: (e) => guarded(e.currentTarget, async () => { if (await studio.sysex.export(entry.id)) toast('Dump exportiert.'); }) }, 'Exportieren'),
-      el('button', { className: 'danger', onclick: () => remove(entry) }, 'In den Papierkorb')),
+      action(sending ? 'halt' : 'send', sending ? 'Abbrechen' : 'An Gerät senden', { id: 'sysex-send', className: 'primary', onclick: () => guarded(null, () => send(entry, bytes)) }),
+      action('export', 'Exportieren', { onclick: (e) => guarded(e.currentTarget, async () => { if (await studio.sysex.export(entry.id)) toast('Dump exportiert.'); }) }),
+      action('trash', 'In den Papierkorb', { className: 'danger', onclick: () => remove(entry) })),
     el('label', {}, 'Vergleichen mit', compare),
     other && el('p', { className: 'muted', id: 'sysex-diff' }, countDifferences(bytes, other) ? count(countDifferences(bytes, other), 'Byte unterscheidet sich.', 'Bytes unterscheiden sich.') : 'Beide Dumps sind identisch.'),
     el('div', { className: 'hex' }, ...rows.map((r) => el('div', {}, el('span', { className: 'muted' }, `${r.offset}  `), ...r.cells.flatMap((c) => [el('span', { className: c.changed ? 'changed' : '' }, c.value), ' ']), ' ', r.ascii))),
@@ -70,7 +71,7 @@ async function send(entry, bytes) {
   const { messages } = splitSysex(bytes);
   const gap = Math.max(0, Math.min(5000, Number($('sysex-gap').value) || 0));
   let done = 0;
-  $('sysex-send').textContent = 'Abbrechen';
+  setLabel($('sysex-send'), 'halt', 'Abbrechen');
   try {
     for (const message of messages) {
       if (job.cancelled) break;
@@ -84,7 +85,7 @@ async function send(entry, bytes) {
     throw e;
   } finally {
     sending = null;
-    if ($('sysex-send')) $('sysex-send').textContent = 'An Gerät senden';
+    if ($('sysex-send')) setLabel($('sysex-send'), 'send', 'An Gerät senden');
   }
 }
 
@@ -97,7 +98,7 @@ async function record() {
   const button = $('sysex-record');
   if (!recording) {
     recording = { port: $('sysex-in').value, messages: [], bytes: 0 };
-    button.textContent = 'Aufnahme beenden';
+    setLabel(button, 'halt', 'Aufnahme beenden');
     button.classList.add('danger');
     $('sysex-in').disabled = true;
     status('Warte auf SysEx. Starte den Dump am Gerät.');
@@ -105,7 +106,7 @@ async function record() {
   }
   const { messages } = recording;
   recording = null;
-  button.textContent = 'Aufnehmen';
+  setLabel(button, 'record', 'Aufnehmen');
   button.classList.remove('danger');
   $('sysex-in').disabled = false;
   if (!messages.length) { status('Es kam kein SysEx an. Prüf Kabel, Eingang und die SysEx-Einstellung am Gerät.'); return; }

@@ -142,6 +142,17 @@ try {
   await page.reload();
   await page.waitForFunction(() => document.querySelectorAll('#sysex-rows tr').length === 2 && document.querySelectorAll('.route').length === 1);
   assert.deepEqual(problems, []);
+  // Im kleinsten Fenster darf in keinem Bereich etwas aus seinem Panel ragen.
+  await page.setViewportSize({ width: 940, height: 600 });
+  for (const view of ['plugins', 'history', 'projects', 'catalog', 'vault', 'midi', 'sysex']) {
+    await page.click(`nav [data-view=${view}]`);
+    await shot(`klein-${view}`);
+    const over = await page.evaluate(() => [...document.querySelectorAll('#topbar, main header, #vault-form, #route-form, .route, aside')]
+      .filter((n) => n.offsetParent && n.scrollWidth > n.clientWidth + 1)
+      .map((n) => `${n.id || n.className || n.parentElement.id || n.tagName}: ${n.scrollWidth} > ${n.clientWidth}`));
+    assert.deepEqual(over, [], `${view} ragt im kleinen Fenster heraus`);
+  }
+
   console.log('E2E bestanden');
 } finally {
   await app.close();

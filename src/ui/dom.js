@@ -1,3 +1,5 @@
+import { icon } from './icons.js';
+
 export const $ = (id) => document.getElementById(id);
 
 /** Baut ein Element. Texte landen immer als Text im Dokument, nie als HTML. */
@@ -14,18 +16,8 @@ export function el(tag, props = {}, ...children) {
 
 export const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-export function star() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 20 20');
-  svg.setAttribute('class', 'star');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Favorit');
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', 'M10 2.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 14.3l-4.6 2.5.9-5.2L2.5 8l5.2-.7z');
-  svg.append(path);
-  return svg;
-}
+/** Knopf mit Icon und Text. */
+export const action = (name, text, props = {}) => el('button', props, icon(name), text);
 
 let toastTimer;
 export function toast(message) {
