@@ -1,0 +1,33 @@
+name: Mac
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run dist
+      - name: Signatur prüfen
+        run: |
+          for app in dist/mac*/*.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-manager-mac
+          path: |
+            dist/*.dmg
+            test-output/*.png
+          if-no-files-found: warn
