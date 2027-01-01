@@ -199,6 +199,10 @@ try {
   await page.waitForSelector('#toast:has-text("Zurückgespielt: 1 Lizenz")');
   assert.deepEqual(await page.evaluate(() => [Object.values(JSON.parse(localStorage.tags)), Object.keys(JSON.parse(localStorage.scenes)), JSON.parse(localStorage.routes).length]), [[['Mastering', 'EQ']], ['Live'], 1]);
   assert.deepEqual(problems, []);
+  // Lange Mac-Namen ohne Leerzeichen dürfen die Liste nicht verbreitern
+  await fs.writeFile(path.join(target, 'Studio Manager MaximilianesMacBookPro 2026-12-24 18-00-00 automatisch.tar.gz'), '');
+  await page.click('nav button[data-view=backup]');
+  await page.waitForSelector('#backup-rows tr:has-text("MaximilianesMacBookPro")');
   // Im kleinsten Fenster darf in keinem Bereich etwas aus seinem Panel ragen.
   await page.setViewportSize({ width: 940, height: 600 });
   for (const view of ['plugins', 'history', 'projects', 'catalog', 'vault', 'midi', 'sysex', 'backup']) {

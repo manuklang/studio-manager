@@ -133,6 +133,7 @@ td .muted { font-size: 12px; }
 .serial { user-select: text; overflow-wrap: anywhere; }
 #vault .actions { flex-wrap: nowrap; justify-content: flex-end; }
 
+#backup td:nth-child(2) { overflow-wrap: anywhere; }
 #backup td .actions { flex-wrap: nowrap; justify-content: flex-end; }
 #catalog td:nth-child(2) { max-width: 60ch; }
 
