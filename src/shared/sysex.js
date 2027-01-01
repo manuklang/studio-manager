@@ -99,3 +99,22 @@ export function countDifferences(a, b) {
   for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) n++;
   return n;
 }
+
+const DX7 = [
+  { header: [0x09, 0x20, 0x00], size: 4096, voice: 128, name: 118 }, // Bank mit 32 Sounds
+  { header: [0x00, 0x01, 0x1b], size: 155, voice: 155, name: 145 }, // einzelner Sound
+];
+
+/** Soundnamen aus Dumps im Format des Yamaha DX7 (auch TX7, Dexed, Volca FM). `damaged`: Die Prüfsumme stimmt nicht. */
+export function dx7Voices(messages) {
+  const names = [];
+  let damaged = false;
+  for (const msg of messages) {
+    const kind = msg[1] === 0x43 && msg[2] < 0x10 && DX7.find((k) => msg.length === k.size + 8 && k.header.every((b, i) => msg[3 + i] === b));
+    if (!kind) continue;
+    const data = msg.subarray(6, 6 + kind.size);
+    if ((data.reduce((n, b) => n + b, 0) + msg[6 + kind.size]) & 0x7f) damaged = true;
+    for (let i = 0; i < kind.size; i += kind.voice) names.push(Array.from(data.subarray(i + kind.name, i + kind.name + 10), (b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : ' ')).join('').trim() || 'Ohne Namen');
+  }
+  return { names, damaged };
+}

@@ -22,6 +22,16 @@ export function groupPlugins(plugins) {
   return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
 }
 
+const SORTS = {
+  name: (g) => g.name, vendor: (g) => g.vendor, size: (g) => -g.size, findings: (g) => -(g.findings.length + (g.old?.length ? 1 : 0)),
+};
+/** Sortiert nach Spalte; Größe und Auffälliges beginnen mit dem höchsten Wert. Gleichstand bleibt nach Namen geordnet. */
+export function sortGroups(groups, key = 'name', reverse = false) {
+  const value = SORTS[key] ?? SORTS.name;
+  const compare = (x, y) => (typeof x === 'number' ? x - y : x.localeCompare(y, 'de', { sensitivity: 'base' }));
+  return [...groups].sort((a, b) => (reverse ? -1 : 1) * compare(value(a), value(b)) || compare(a.name, b.name));
+}
+
 function findings(items) {
   const out = [];
   const active = items.filter((p) => p.enabled);

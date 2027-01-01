@@ -6,7 +6,7 @@ import { diffPlugins, readSnapshot } from '../shared/snapshots.js';
 const ID = /^[0-9a-f-]{36}$/;
 const MAX_AUTO = 100;
 
-async function writeAtomic(file, data) {
+export async function writeAtomic(file, data) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(`${file}.tmp`, data, { mode: 0o600 });
   await fs.rename(`${file}.tmp`, file);
@@ -62,13 +62,19 @@ export class Vault {
   /** Ohne Seriennummern; die gibt es nur einzeln über `secret`. */
   list() { return this.#run(async () => (await this.#load()).map(({ serial, ...rest }) => ({ ...rest, hasSerial: Boolean(serial) }))); }
   secret(id) { return this.#run(async () => (await this.#load()).find((e) => e.id === id)?.serial ?? ''); }
-  add(input) {
+  /** Neuer Eintrag oder, mit `id`, eine Änderung. Eine leere Seriennummer lässt beim Ändern die alte stehen. */
+  save(input, id = null) {
     return this.#run(async () => {
-      const entry = { id: randomUUID() };
+      const entry = { id: id ?? randomUUID() };
       for (const key of ['product', 'vendor', 'account', 'serial', 'note']) entry[key] = String(input[key] ?? '').trim().slice(0, 2000);
       if (!entry.product) throw new Error('Der Name des Produkts fehlt.');
       const entries = await this.#load();
-      entries.push(entry);
+      if (id) {
+        const index = entries.findIndex((e) => e.id === id);
+        if (index < 0) throw new Error('Die Lizenz gibt es nicht mehr.');
+        entry.serial ||= entries[index].serial;
+        entries[index] = entry;
+      } else entries.push(entry);
       await this.#save(entries);
     });
   }

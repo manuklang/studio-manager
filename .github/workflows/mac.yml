@@ -34,3 +34,25 @@ jobs:
             dist/*.dmg
             test-output/*.png
           if-no-files-found: warn
+
+  # Nach dem Zusammenführen: ein Release je Versionsnummer, mit den geprüften DMGs.
+  release:
+    needs: app
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-manager-mac
+          path: mac
+      - name: Release anlegen
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if gh release view "v$version" >/dev/null 2>&1; then echo "v$version gibt es schon."; exit 0; fi
+          awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          gh release create "v$version" mac/dist/*.dmg --target "$GITHUB_SHA" --title "Studio Manager $version" --notes-file notes.md

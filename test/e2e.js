@@ -49,6 +49,7 @@ try {
 
   // Plug-ins
   await page.waitForFunction(() => document.querySelectorAll('#plugin-rows tr').length === 5);
+  await shot('uebersicht');
   await page.click('#plugin-rows tr:has-text("Aurora EQ")');
   await shot('plugins');
   await page.click('#plugin-detail .item:has-text("VST3") button:has-text("Deaktivieren")');
@@ -58,10 +59,13 @@ try {
   await page.click('#plugin-detail button:text-is("Aktivieren")');
   await confirm();
   await page.waitForFunction(() => !document.querySelector('#plugin-detail').textContent.includes('(deaktiviert)'));
-  await page.selectOption('#plugin-filter', 'findings');
+  await page.click('[data-pick=findings]');
   assert.equal(await page.locator('#plugin-rows tr').count(), 4);
+  await page.click('[data-pick=all]');
+  await page.click('[data-sort=name]');
+  assert.match(await page.textContent('#plugin-rows tr'), /Tape Room/);
+  await page.click('[data-sort=name]');
 
-  await page.selectOption('#plugin-filter', 'all');
   await page.fill('#plugin-tags', 'Mastering, EQ');
   await page.locator('#plugin-tags').blur();
   await page.fill('#plugin-search', 'mastering');
@@ -82,6 +86,13 @@ try {
   await page.click('#project-rows tr:has-text("1 offen")');
   await page.waitForSelector('#project-detail .item:has-text("Weg & Fort"):has-text("nicht gefunden")');
   await shot('projekte');
+  // Die Plug-in-Liste kennt jetzt die Projekte
+  await page.click('nav button[data-view=plugins]');
+  await page.click('#plugin-rows tr:has-text("Aurora EQ")');
+  await page.waitForSelector('#plugin-detail .note:has-text("In 1 Projekt: Herbst.als")');
+  await page.click('[data-pick=unused]');
+  assert.equal(await page.locator('#plugin-rows tr:has-text("Aurora EQ")').count(), 0);
+  await page.click('[data-pick=all]');
 
   // Katalog und Lizenzen
   await page.click('nav button[data-view=catalog]');
@@ -90,10 +101,14 @@ try {
   await page.click('nav button[data-view=vault]');
   await page.fill('#vault-form [name=product]', 'Aurora EQ');
   await page.fill('#vault-form [name=serial]', 'ABCD-1234');
-  await page.click('#vault-form button');
+  await page.click('#vault-save');
   await page.waitForSelector('#vault-rows tr:has-text("Aurora EQ")');
   assert.ok(!(await page.textContent('#vault-rows')).includes('ABCD'));
-  await page.click('#vault-rows button:has-text("Zeigen")');
+  await page.click('#vault-rows [aria-label=Bearbeiten]');
+  await page.fill('#vault-form [name=account]', 'studio@example.com');
+  await page.click('#vault-save');
+  await page.waitForSelector('#vault-rows tr:has-text("studio@example.com")');
+  await page.click('#vault-rows [aria-label=Zeigen]');
   await page.waitForSelector('#vault-rows td:has-text("ABCD-1234")');
   await shot('lizenzen');
 
@@ -105,9 +120,10 @@ try {
   await page.locator('.route select').nth(1).selectOption('3');
   await page.locator('.route input[type=number]').fill('12');
   await page.locator('.route input[type=number]').blur();
-  await page.evaluate(() => { fake.outputs[1].sent.length = 0; fake.play(0, [0x90, 60, 100]); fake.play(0, [0xb0, 74, 33]); fake.play(1, [0xc0, 4]); });
+  await page.locator('.route select.key').nth(0).selectOption('36');
+  await page.evaluate(() => { fake.outputs[1].sent.length = 0; fake.play(0, [0x90, 35, 100]); fake.play(0, [0x90, 60, 100]); fake.play(0, [0xb0, 74, 33]); fake.play(1, [0xc0, 4]); });
   assert.deepEqual(await page.evaluate(() => fake.outputs[1].sent), [[0x92, 72, 100], [0xb2, 74, 33]]);
-  await page.waitForFunction(() => document.querySelectorAll('#monitor-rows tr').length === 3);
+  await page.waitForFunction(() => document.querySelectorAll('#monitor-rows tr').length === 4);
   await page.click('#scene-save');
   await page.fill('#dialog-input', 'Live');
   await page.press('#dialog-input', 'Enter');
@@ -138,16 +154,30 @@ try {
   await page.waitForSelector('#sysex-status:has-text("2 Nachrichten an DX7 übergeben")');
   assert.deepEqual(await page.evaluate(() => fake.outputs[0].sent), [[0xf0, 0x43, 0, 9, 0x22, 0xf7], [0xf0, 0x43, 0, 9, 1, 0xf7]]);
 
-  // Verbindungen und Dumps überstehen einen Neustart der Oberfläche
+  // Menübefehle und hineingezogene Dateien; eine DX7-Bank zeigt ihre Sounds
+  const bank = new Uint8Array(4096);
+  for (let v = 0; v < 32; v++) bank.set(Buffer.from(`E.PIANO ${v + 1}`.padEnd(10)), v * 128 + 118);
+  const sum = (128 - (bank.reduce((n, b) => n + b, 0) & 0x7f)) & 0x7f;
+  await fs.writeFile(path.join(dir, 'ROM1A.syx'), Uint8Array.of(0xf0, 0x43, 0, 9, 0x20, 0, ...bank, sum, 0xf7));
+  await app.evaluate(({ dialog, Menu }, file) => {
+    dialog.showOpenDialog = async () => ({ filePaths: [file] });
+    Menu.getApplicationMenu().items.find((i) => i.label === 'Ablage').submenu.items.find((i) => i.label.startsWith('SysEx')).click();
+  }, path.join(dir, 'ROM1A.syx'));
+  await page.waitForSelector('#sysex-detail .voices li:has-text("E.PIANO 32")');
+  await shot('sysex-dx7');
+  await page.fill('#sysex-search', 'rom1');
+  await page.waitForFunction(() => document.querySelectorAll('#sysex-rows tr').length === 1);
+
+  // Verbindungen, Dumps und geprüfte Projekte überstehen einen Neustart der Oberfläche
   await page.reload();
-  await page.waitForFunction(() => document.querySelectorAll('#sysex-rows tr').length === 2 && document.querySelectorAll('.route').length === 1);
+  await page.waitForFunction(() => document.querySelectorAll('#sysex-rows tr').length === 3 && document.querySelectorAll('.route').length === 1 && document.querySelectorAll('#project-rows tr').length === 1);
   assert.deepEqual(problems, []);
   // Im kleinsten Fenster darf in keinem Bereich etwas aus seinem Panel ragen.
   await page.setViewportSize({ width: 940, height: 600 });
   for (const view of ['plugins', 'history', 'projects', 'catalog', 'vault', 'midi', 'sysex']) {
     await page.click(`nav [data-view=${view}]`);
     await shot(`klein-${view}`);
-    const over = await page.evaluate(() => [...document.querySelectorAll('#topbar, main header, #vault-form, #route-form, .route, aside')]
+    const over = await page.evaluate(() => [...document.querySelectorAll('#topbar, main header, .bar, #vault-form, #route-form, .route, aside, .card .scroll')]
       .filter((n) => n.offsetParent && n.scrollWidth > n.clientWidth + 1)
       .map((n) => `${n.id || n.className || n.parentElement.id || n.tagName}: ${n.scrollWidth} > ${n.clientWidth}`));
     assert.deepEqual(over, [], `${view} ragt im kleinen Fenster heraus`);

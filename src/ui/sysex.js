@@ -1,6 +1,6 @@
-import { countDifferences, hexRows, IDENTITY_REQUEST, joinMessages, manufacturer, parseIdentity, splitSysex } from '../shared/sysex.js';
+import { countDifferences, dx7Voices, hexRows, IDENTITY_REQUEST, joinMessages, manufacturer, parseIdentity, splitSysex } from '../shared/sysex.js';
 import { $, action, ask, count, el, guarded, row, size, toast } from './dom.js';
-import { setLabel } from './icons.js';
+import { icon, setLabel } from './icons.js';
 import { onMessage, outputs } from './midi.js';
 
 let entries = [];
@@ -26,10 +26,14 @@ async function refresh() {
 }
 
 async function render() {
-  $('sysex-rows').replaceChildren(...entries.map((e) => row(e.id === selected, () => { selected = e.id; compareWith = ''; guarded(null, render); },
+  const words = $('sysex-search').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const visible = entries.filter((e) => words.every((w) => `${e.name} ${e.maker} ${e.note}`.toLowerCase().includes(w)));
+  $('sysex-count').textContent = entries.length ? `${visible.length === entries.length ? '' : `${visible.length} von `}${count(entries.length, 'Dump', 'Dumps')}` : '';
+  $('sysex-rows').replaceChildren(...visible.map((e) => row(e.id === selected, () => { selected = e.id; compareWith = ''; guarded(null, render); },
     el('td', {}, e.name), el('td', {}, e.maker), el('td', { className: 'num' }, e.messages), el('td', { className: 'num' }, size(e.size)),
     el('td', {}, new Date(e.created).toLocaleString('de', { dateStyle: 'medium', timeStyle: 'short' })))));
-  $('sysex-empty').hidden = entries.length > 0;
+  $('sysex-empty').hidden = visible.length > 0;
+  $('sysex-empty').textContent = entries.length ? 'Kein Dump passt zur Suche.' : 'Noch keine Dumps. Drück „Aufnehmen“ und starte am Synthesizer den Dump, oder zieh eine .syx-Datei ins Fenster.';
   await renderDetail();
 }
 
@@ -48,6 +52,7 @@ async function renderDetail() {
   compare.value = compareWith;
   const rows = hexRows(bytes, other);
   const shown = rows.length * 16;
+  const voices = dx7Voices(splitSysex(bytes).messages);
 
   box.replaceChildren(...[
     el('label', {}, 'Name', el('input', { value: entry.name, onchange: async (e) => { await update({ name: e.target.value }); await refresh(); } })),
@@ -56,6 +61,7 @@ async function renderDetail() {
       action(sending ? 'halt' : 'send', sending ? 'Abbrechen' : 'An Gerät senden', { id: 'sysex-send', className: 'primary', onclick: () => guarded(null, () => send(entry, bytes)) }),
       action('export', 'Exportieren', { onclick: (e) => guarded(e.currentTarget, async () => { if (await studio.sysex.export(entry.id)) toast('Dump exportiert.'); }) }),
       action('trash', 'In den Papierkorb', { className: 'danger', onclick: () => remove(entry) })),
+    voices.names.length > 0 && el('div', { className: 'item' }, el('h3', {}, count(voices.names.length, 'Sound für den DX7', 'Sounds für den DX7')), voices.damaged && el('p', { className: 'note warn' }, icon('warning'), 'Die Prüfsumme stimmt nicht. Der Dump ist vermutlich beschädigt.'), el('ol', { className: 'voices' }, ...voices.names.map((n) => el('li', {}, n)))),
     el('label', {}, 'Vergleichen mit', compare),
     other && el('p', { className: 'muted', id: 'sysex-diff' }, countDifferences(bytes, other) ? count(countDifferences(bytes, other), 'Byte unterscheidet sich.', 'Bytes unterscheiden sich.') : 'Beide Dumps sind identisch.'),
     el('div', { className: 'hex' }, ...rows.map((r) => el('div', {}, el('span', { className: 'muted' }, `${r.offset}  `), ...r.cells.flatMap((c) => [el('span', { className: c.changed ? 'changed' : '' }, c.value), ' ']), ' ', r.ascii))),
@@ -144,11 +150,16 @@ export function initSysex() {
   });
   $('sysex-record').addEventListener('click', (e) => guarded(e.currentTarget, record));
   $('sysex-identify').addEventListener('click', (e) => guarded(e.currentTarget, identify));
-  $('sysex-import').addEventListener('click', (e) => guarded(e.currentTarget, async () => {
-    const { added, failed, skipped } = await studio.sysex.import();
+  $('sysex-search').addEventListener('input', () => guarded(null, render));
+  $('sysex-import').addEventListener('click', () => importSysex());
+  guarded(null, refresh);
+}
+
+export function importSysex(paths) {
+  return guarded($('sysex-import'), async () => {
+    const { added, failed, skipped } = await studio.sysex.import(paths);
     if (added.length) selected = added.at(-1).id;
     await refresh();
     if (added.length || failed.length) status([`${added.length} importiert`, skipped && `${skipped} fremde Bytes ausgelassen`, failed.length && `nicht lesbar: ${failed.join('; ')}`].filter(Boolean).join(', '));
-  }));
-  guarded(null, refresh);
+  });
 }

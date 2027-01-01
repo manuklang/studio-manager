@@ -26,7 +26,8 @@ async function compare() {
   const [before, after] = [await pluginsOf(a), await pluginsOf(b)];
   if (turn !== run) return;
   const changes = diffPlugins(before, after);
-  $('history-rows').replaceChildren(...changes.map((c) => el('tr', {}, el('td', { className: c.type === 'removed' ? 'bad' : '' }, LABELS[c.type]), el('td', {}, c.name), el('td', {}, c.format), el('td', {}, c.before || '–'), el('td', {}, c.after || '–'))));
+  $('history-rows').replaceChildren(...changes.map((c) => el('tr', {}, el('td', { className: 'state' }, el('span', { className: `chip ${c.type}` }, LABELS[c.type])), el('td', {}, c.name), el('td', {}, c.format), el('td', {}, c.before || '–'), el('td', {}, c.after || '–'))));
+  $('history-count').textContent = Object.entries({ added: 'neu', removed: 'fehlt', changed: 'geändert' }).map(([type, text]) => [changes.filter((c) => c.type === type).length, text]).filter(([n]) => n).map(([n, text]) => `${n} ${text}`).join(', ');
   $('history-empty').hidden = changes.length > 0;
   $('history-empty').textContent = a === b
     ? 'Wähl zwei verschiedene Stände. Nach jedem Scan mit Änderungen entsteht automatisch einer. Stände anderer Macs kannst du importieren.'

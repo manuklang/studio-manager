@@ -41,6 +41,8 @@ export function transform(data, route) {
   const out = Uint8Array.from(data);
   if (route.toChannel) out[0] = (status & 0xf0) | (route.toChannel - 1);
   const type = status & 0xf0;
+  // Der Bereich gilt für die gespielte Taste, also vor dem Transponieren.
+  if (type >= 0x80 && type <= 0xa0 && (data[1] < (route.low ?? 0) || data[1] > (route.high ?? 127))) return null;
   if (route.transpose && type >= 0x80 && type <= 0xa0) {
     const note = data[1] + route.transpose;
     if (note < 0 || note > 127) return null;

@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createRateGuard, decode, findPort, transform } from '../src/shared/midi.js';
-import { countDifferences, hexRows, parseIdentity, parseSysexFile, splitSysex } from '../src/shared/sysex.js';
+import { countDifferences, dx7Voices, hexRows, parseIdentity, parseSysexFile, splitSysex } from '../src/shared/sysex.js';
 import { SysexLibrary } from '../src/main/library.js';
 
 const u8 = (...b) => Uint8Array.from(b);
@@ -22,6 +22,9 @@ test('formt Nachrichten nach Regeln um', () => {
   assert.equal(transform(u8(0x91, 60, 90), route({ fromChannel: 1 })), null);
   assert.equal(transform(u8(0x90, 120, 90), route({ transpose: 12 })), null);
   assert.deepEqual(transform(u8(0xb0, 7, 90), route({ transpose: 12 })), u8(0xb0, 7, 90));
+  assert.equal(transform(u8(0x90, 59, 90), route({ low: 60, high: 72 })), null);
+  assert.deepEqual(transform(u8(0x80, 72, 0), route({ low: 60, high: 72, transpose: -12 })), u8(0x80, 60, 0));
+  assert.deepEqual(transform(u8(0xb0, 1, 90), route({ low: 60 })), u8(0xb0, 1, 90));
   assert.equal(transform(u8(0xf8), route({ clock: false })), null);
   assert.equal(transform(u8(0xf0, 1, 0xf7), route({ sysex: false })), null);
 });
@@ -75,4 +78,16 @@ test('Bibliothek speichert, ändert, löscht und übersteht ein defektes Verzeic
   await fs.writeFile(path.join(dir, 'index.json'), '{kaputt');
   const restored = await new SysexLibrary(dir).list();
   assert.deepEqual(restored.map((e) => e.id), [a.id]);
+});
+
+test('liest Soundnamen aus einer DX7-Bank und prüft die Summe', () => {
+  const data = new Uint8Array(4096);
+  for (let v = 0; v < 32; v++) data.set(Buffer.from(`SOUND ${v + 1}`.padEnd(10)), v * 128 + 118);
+  const sum = (128 - (data.reduce((n, b) => n + b, 0) & 0x7f)) & 0x7f;
+  const bank = u8(0xf0, 0x43, 0, 9, 0x20, 0, ...data, sum, 0xf7);
+  const { names, damaged } = dx7Voices([bank]);
+  assert.deepEqual([names.length, names[0], names[31], damaged], [32, 'SOUND 1', 'SOUND 32', false]);
+  bank[10] = 1;
+  assert.equal(dx7Voices([bank]).damaged, true);
+  assert.deepEqual(dx7Voices([u8(0xf0, 0x43, 0, 9, 1, 0xf7)]).names, []);
 });

@@ -8,7 +8,8 @@ import { promisify } from 'node:util';
 import { movePlugin, pluginRoots, scanPlugins, togglePath } from './scanner.js';
 import { SysexLibrary } from './library.js';
 import { readProjects } from './projects.js';
-import { Snapshots, Vault } from './stores.js';
+import { buildMenu } from './menu.js';
+import { Snapshots, Vault, writeAtomic } from './stores.js';
 import { REGISTRY_URL, slimRegistry } from '../shared/catalog.js';
 import { readSnapshot, toSnapshot } from '../shared/snapshots.js';
 import { joinMessages, parseSysexFile } from '../shared/sysex.js';
@@ -51,6 +52,14 @@ function registerIpc() {
   const catalogFile = path.join(app.getPath('userData'), 'katalog.json');
   const host = os.hostname().replace(/\.local$/, '');
   let catalog = null;
+  // Gemerkt werden die gewählten Ordner und das Ergebnis, damit die Liste nach dem Start gleich da ist.
+  const projectFile = path.join(app.getPath('userData'), 'projekte.json');
+  const savedProjects = () => fs.readFile(projectFile, 'utf8').then(JSON.parse).catch(() => null);
+  async function checkProjects(targets) {
+    const state = { targets, projects: await readProjects(targets), checked: new Date().toISOString() };
+    await writeAtomic(projectFile, JSON.stringify(state));
+    return state;
+  }
 
   const handlers = {
     async 'plugins:scan'() {
@@ -101,9 +110,12 @@ function registerIpc() {
       try { raw = JSON.parse(await fs.readFile(filePaths[0], 'utf8')); } catch { throw new Error('Die Datei ist kein gültiges JSON.'); }
       return snapshots.add(readSnapshot(raw));
     },
-    async 'projects:open'() {
+    'projects:load': savedProjects,
+    async 'projects:refresh'() { const saved = await savedProjects(); return saved && checkProjects(saved.targets); },
+    async 'projects:open'(dropped) {
+      if (dropped?.length) return checkProjects(dropped.map(String));
       const { filePaths } = await dialog.showOpenDialog(win, { properties: ['openFile', 'openDirectory', 'multiSelections'], filters: [{ name: 'Projekte', extensions: ['als', 'rpp'] }] });
-      return filePaths.length ? readProjects(filePaths) : null;
+      return filePaths.length ? checkProjects(filePaths) : null;
     },
     /** Lädt das Register nur auf Wunsch aus dem Netz; sonst gilt die letzte Kopie. */
     async 'catalog:get'(refresh) {
@@ -127,17 +139,21 @@ function registerIpc() {
       if (entry && new URL(entry.url).protocol === 'https:') await shell.openExternal(entry.url);
     },
     'vault:list': () => vault.list(),
-    'vault:add': (entry) => vault.add(entry),
+    'vault:save': (entry, id) => vault.save(entry, id),
     'vault:remove': (id) => vault.remove(id),
     'vault:secret': (id) => vault.secret(id),
-    async 'vault:copy'(id) { clipboard.writeText(await vault.secret(id)); },
+    async 'vault:copy'(id) {
+      const serial = await vault.secret(id);
+      clipboard.writeText(serial);
+      setTimeout(() => { if (clipboard.readText() === serial) clipboard.clear(); }, 60000);
+    },
     'sysex:list': () => library.list(),
     'sysex:read': async (id) => new Uint8Array(await library.read(id)),
     'sysex:add': (name, bytes) => library.add(name, Buffer.from(bytes)),
     'sysex:update': (id, changes) => library.update(id, changes),
     'sysex:remove': (id) => library.remove(id, (file) => shell.trashItem(file)),
-    async 'sysex:import'() {
-      const { filePaths } = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], filters: [{ name: 'SysEx und MIDI', extensions: ['syx', 'mid', 'midi'] }] });
+    async 'sysex:import'(dropped) {
+      const { filePaths } = dropped?.length ? { filePaths: dropped.map(String) } : await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], filters: [{ name: 'SysEx und MIDI', extensions: ['syx', 'mid', 'midi'] }] });
       const report = { added: [], failed: [], skipped: 0 };
       for (const file of filePaths) {
         try {
@@ -170,9 +186,9 @@ function registerIpc() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1240, height: 800, minWidth: 940, minHeight: 600,
-    backgroundColor: '#0a0c11',
+    backgroundColor: '#272645',
     titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 14, y: 14 },
+    trafficLightPosition: { x: 16, y: 21 },
     webPreferences: {
       preload: path.join(here, 'preload.cjs'),
       backgroundThrottling: false, // MIDI-Verbindungen laufen auch im Hintergrund weiter
@@ -190,6 +206,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => midiOnly(permission));
   if (testDir && process.platform === 'linux') safeStorage.setUsePlainTextEncryption(true); // Container ohne Schlüsselbund
   registerIpc();
+  buildMenu((command) => win?.webContents.send('command', command));
   createWindow();
 });
 app.on('second-instance', () => { win?.restore(); win?.focus(); });

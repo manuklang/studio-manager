@@ -69,6 +69,18 @@ export function checkProject(used, plugins) {
     const hits = known.filter((k) => (u.file && k.file === u.file.toLowerCase()) || wanted.some((n) => n && k.names.has(n))).map((k) => k.plugin);
     const same = hits.filter((p) => p.format === u.format);
     const status = same.some((p) => p.enabled) ? 'ok' : same.length ? 'disabled' : hits.some((p) => p.enabled) ? 'other' : 'missing';
-    return { ...u, status, formats: [...new Set(hits.filter((p) => p.enabled).map((p) => p.format))] };
+    return { ...u, status, paths: hits.map((p) => p.path), formats: [...new Set(hits.filter((p) => p.enabled).map((p) => p.format))] };
   });
+}
+
+/** Ordnet jeder Plug-in-Datei die Projekte zu, die sie (in irgendeinem Format) verwenden. */
+export function projectUsage(projects, plugins) {
+  const usage = new Map();
+  for (const project of projects) {
+    for (const file of new Set(checkProject(project.used, plugins).flatMap((u) => u.paths))) {
+      if (!usage.has(file)) usage.set(file, []);
+      usage.get(file).push(project.name);
+    }
+  }
+  return usage;
 }

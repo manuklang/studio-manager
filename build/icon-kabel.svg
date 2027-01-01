@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c3abe"/><stop offset=".62" stop-color="#101032"/></linearGradient>
+    <radialGradient id="glow" cx=".95" cy=".95" r=".75"><stop offset="0" stop-color="#c22e87" stop-opacity=".95"/><stop offset="1" stop-color="#c22e87" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cable" x1="0" x2="1"><stop offset=".1" stop-color="#8fa6ff"/><stop offset=".9" stop-color="#ff7dbb"/></linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+  <rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="4"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4"><circle cx="512" cy="512" r="292"/><circle cx="512" cy="512" r="362"/></g>
+  <!-- Patchkabel vom Eingang (blau) zum Ausgang (pink) -->
+  <path d="M185 512a327 327 0 0 0 654 0" fill="none" stroke="url(#cable)" stroke-width="30" stroke-linecap="round"/>
+  <rect x="157" y="392" width="56" height="136" rx="26" fill="#8fa6ff"/><rect x="811" y="392" width="56" height="136" rx="26" fill="#ff7dbb"/>
+  <rect x="173" y="348" width="24" height="60" rx="10" fill="#fff"/><rect x="827" y="348" width="24" height="60" rx="10" fill="#fff"/>
+  <svg x="254" y="254" width="516" height="516" viewBox="7.5 3.4 76.7 76.8"><path d="M57.93 42.87L69.97 44.64L60.73 49.63ZM45.86 3.43C67.04 3.43 84.21 20.6 84.21 41.78C84.21 61.94 68.64 78.47 48.88 80.01L60.7 51.12L30.96 39.02L47.07 80.11C46.67 80.12 46.27 80.12 45.86 80.12C31.01 80.12 18.12 71.68 11.76 59.33L33.59 66.91L39.86 63.09L31.51 41.8L10.67 57.04C8.64 52.36 7.51 47.2 7.51 41.78C7.51 20.6 24.68 3.43 45.86 3.43M70.5 44.92L70.5 61.56L60.18 53.71L61.26 51.08L61.3 50.98L61.26 50.89L60.93 50.09ZM51.52 28.68L60.57 50.53L31.12 38.54ZM43.19 8.36L71.72 18.35L30.99 38.05ZM56.38 26.32L70.17 44.17L57.71 42.33L51.96 28.46Z" fill="#fff" fill-rule="evenodd"/></svg>
+</svg>

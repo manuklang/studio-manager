@@ -1,4 +1,4 @@
-import { createRateGuard, decode, findPort, transform } from '../shared/midi.js';
+import { createRateGuard, decode, findPort, noteName, transform } from '../shared/midi.js';
 import { hex } from '../shared/sysex.js';
 import { $, ask, el, fillPorts, guarded, toast } from './dom.js';
 import { icon, setLabel } from './icons.js';
@@ -87,6 +87,12 @@ function channelSelect(label, value, zero, onchange) {
   return el('label', {}, label, select);
 }
 
+function noteSelect(label, value, onchange) {
+  const select = el('select', { className: 'key', onchange: (e) => onchange(Number(e.target.value)) }, ...Array.from({ length: 128 }, (_, n) => el('option', { value: n }, noteName(n))));
+  select.value = value;
+  return el('label', {}, label, select);
+}
+
 const badge = (kind) => el('span', { className: `badge ${kind}`, title: kind === 'in' ? 'Eingang' : 'Ausgang' }, kind.toUpperCase());
 
 function renderRoutes() {
@@ -103,6 +109,7 @@ function renderRoutes() {
         channelSelect('Hört auf', r.fromChannel, 'Alle Kanäle', (v) => change(r, 'fromChannel', v)),
         channelSelect('Sendet auf', r.toChannel, 'Unverändert', (v) => change(r, 'toChannel', v)),
         el('label', {}, 'Halbtöne', el('input', { type: 'number', min: -48, max: 48, value: r.transpose, onchange: (e) => { const v = Math.max(-48, Math.min(48, Math.trunc(Number(e.target.value)) || 0)); e.target.value = v; change(r, 'transpose', v); } })),
+        el('div', { className: 'range' }, noteSelect('Von Taste', r.low ?? 0, (v) => change(r, 'low', v)), noteSelect('Bis Taste', r.high ?? 127, (v) => change(r, 'high', v))),
         check('clock', 'Clock und Transport'), check('sysex', 'SysEx')));
   }));
 }
@@ -122,7 +129,7 @@ function initRoutes() {
     const to = outputs().find((p) => p.id === $('route-to').value);
     if (!from || !to) return;
     if (routes.some((r) => findPort(inputs(), r.from) === from && findPort(outputs(), r.to) === to)) { toast('Diese Verbindung gibt es schon.'); return; }
-    routes.push({ id: crypto.randomUUID(), on: true, from: ref(from), to: ref(to), fromChannel: 0, toChannel: 0, transpose: 0, clock: true, sysex: true });
+    routes.push({ id: crypto.randomUUID(), on: true, from: ref(from), to: ref(to), fromChannel: 0, toChannel: 0, transpose: 0, low: 0, high: 127, clock: true, sysex: true });
     save();
     renderRoutes();
   });

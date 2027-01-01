@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de" data-en-title="Studio Manager: plug-ins, MIDI and SysEx in one Mac app">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Manager: Plug-ins, MIDI und SysEx in einer Mac-App</title>
+<meta name="description" content="Studio Manager zeigt, welche Plug-ins auf deinem Mac liegen, was doppelt oder kaputt ist und was in deinen Projekten fehlt. Dazu MIDI-Verbindungen und ein Archiv für SysEx-Dumps.">
+<meta name="theme-color" content="#272645">
+<link rel="canonical" href="https://manuklang.github.io/studio-manager/">
+<meta property="og:title" content="Studio Manager für den Mac">
+<meta property="og:description" content="Plug-ins aufräumen, Projekte prüfen, MIDI verbinden, SysEx sichern.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://manuklang.github.io/studio-manager/">
+<meta property="og:image" content="https://manuklang.github.io/studio-manager/assets/screens/og.jpg">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhalt" data-en="Skip to content">Zum Inhalt</a>
+<main id="inhalt">
+  <section class="hero">
+    <svg class="patch" viewBox="0 0 440 330" aria-hidden="true">
+      <defs><linearGradient id="k" x1="0" x2="1"><stop offset=".1" stop-color="#8fa6ff"/><stop offset=".9" stop-color="#ff7dbb"/></linearGradient></defs>
+      <path class="cable" stroke="url(#k)" d="M50 76C50 380 390 380 390 76"/><path class="signal" d="M50 76C50 380 390 380 390 76"/>
+      <rect x="10" y="40" width="80" height="40" rx="20" fill="#8fa6ff"/><text x="50" y="66">IN</text>
+      <rect x="350" y="40" width="80" height="40" rx="20" fill="#ff7dbb"/><text x="390" y="66">OUT</text>
+    </svg>
+    <div class="width top">
+      <div class="apps">
+        <a href="./" aria-current="page"><img src="assets/icon.png" width="28" height="28" alt="">Studio Manager</a>
+        <a href="https://manuklang.github.io/djbox/">DJBOX</a>
+      </div>
+      <nav aria-label="Seite">
+        <a href="#funktionen" data-en="Features">Funktionen</a>
+        <a href="#laden" data-en="Download">Laden</a>
+        <a href="#fragen" data-en="Questions">Fragen</a>
+        <a href="https://github.com/manuklang/studio-manager">GitHub</a>
+      </nav>
+      <button class="lang" type="button">English</button>
+    </div>
+    <div class="width">
+      <div class="hero-text">
+        <h1 data-en="Your studio, sorted">Dein Studio, aufgeräumt</h1>
+        <p data-en="Studio Manager shows you every plug-in on your Mac and what is wrong with it. It also connects your MIDI devices and backs up the sounds of your synths.">Studio Manager zeigt dir jedes Plug-in auf deinem Mac und was damit nicht stimmt. Außerdem verbindet er deine MIDI-Geräte und sichert die Sounds deiner Synthesizer.</p>
+        <div class="actions">
+          <a class="button" href="#laden" data-en="Download Studio Manager">Studio Manager laden</a>
+          <a href="https://github.com/manuklang/studio-manager" data-en="Source code on GitHub">Quellcode auf GitHub</a>
+        </div>
+        <p class="small" data-en="Free and open source. For Macs with Apple silicon and Intel. The app itself is in German.">Kostenlos und quelloffen. Für Macs mit Apple-Chip und Intel. Die App ist auf Deutsch.</p>
+      </div>
+      <img class="window" src="assets/screens/plugins.webp" width="2480" height="1600" alt="Die Plug-in-Liste mit Formaten, Größen und Auffälligkeiten, rechts die Zusammenfassung" data-en-alt="The plug-in list with formats, sizes and findings, with the summary on the right" fetchpriority="high">
+    </div>
+  </section>
+
+  <section class="sheet" id="funktionen" aria-labelledby="funktionen-titel">
+    <div class="width">
+      <div class="intro">
+        <h2 id="funktionen-titel" data-en="Know what you have first">Erst wissen, was da ist</h2>
+        <p data-en="AU, VST2, VST3, CLAP and AAX end up in one list. Duplicate, damaged and Intel-only plug-ins are marked, and so are formats with different versions. Switch off what you do not need. Nothing gets deleted.">AU, VST2, VST3, CLAP und AAX landen in einer Liste. Doppelte, beschädigte und reine Intel-Plug-ins sind markiert, ebenso Formate mit verschiedenen Versionen. Was du nicht brauchst, schaltest du ab. Gelöscht wird nichts.</p>
+      </div>
+
+      <article class="side">
+        <div>
+          <h3 data-en="Which project still opens?">Welches Projekt geht noch auf?</h3>
+          <p data-en="Choose a folder of Ableton Live sets or REAPER projects. For each one you see which plug-ins are missing, and the other way round, which plug-ins you never use.">Wähl einen Ordner mit Ableton-Live-Sets oder REAPER-Projekten. Du siehst für jedes, welche Plug-ins fehlen, und umgekehrt, welche Plug-ins du nirgends benutzt.</p>
+        </div>
+        <img class="window" src="assets/screens/projekte.webp" width="2480" height="1600" alt="Projektliste, rechts die Plug-ins eines Projekts, eines davon fehlt" data-en-alt="Project list, with the plug-ins of one project on the right, one of them missing" loading="lazy">
+      </article>
+
+      <article class="side flip">
+        <div>
+          <h3 data-en="One keyboard, two synths">Ein Keyboard, zwei Synthesizer</h3>
+          <p data-en="Connect devices with their own channel, transposition and key range: bass on the left, electric piano on the right. The monitor shows what arrives, and Panic stops hanging notes.">Verbinde Geräte mit eigenem Kanal, Transposition und Tastenbereich: links der Bass, rechts das E-Piano. Der Monitor zeigt, was ankommt, und Panic stoppt hängende Noten.</p>
+        </div>
+        <img class="window" src="assets/screens/midi.webp" width="2480" height="1600" alt="Zwei MIDI-Verbindungen mit Tastaturbereichen, rechts der Monitor" data-en-alt="Two MIDI connections with key ranges, with the monitor on the right" loading="lazy">
+      </article>
+
+      <article class="side">
+        <div>
+          <h3 data-en="Save your sounds before the battery dies">Sounds sichern, bevor die Batterie leer ist</h3>
+          <p data-en="Record SysEx dumps, name and compare them, and send them back to the device. For Yamaha DX7 banks the app reads the names of all 32 sounds.">Nimm SysEx-Dumps auf, benenne und vergleiche sie und schick sie zurück ans Gerät. Bei Bänken für den Yamaha DX7 liest die App die Namen aller 32 Sounds.</p>
+        </div>
+        <img class="window" src="assets/screens/sysex.webp" width="2480" height="1600" alt="Liste gesicherter Dumps, rechts die 32 Sounds einer DX7-Bank" data-en-alt="List of saved dumps, with the 32 sounds of a DX7 bank on the right" loading="lazy">
+      </article>
+
+      <dl class="list">
+        <div><dt data-en="History of your collection">Verlauf der Sammlung</dt><dd data-en="Every scan that finds changes saves a snapshot. See what an installer changed, or compare two Macs.">Nach jedem Scan mit Änderungen entsteht ein Stand. So siehst du, was ein Installer verändert hat, oder vergleichst zwei Macs.</dd></div>
+        <div><dt data-en="Licences">Lizenzen</dt><dd data-en="Serial numbers are stored encrypted on your Mac, with the key in the keychain.">Seriennummern liegen verschlüsselt auf deinem Mac, der Schlüssel im Schlüsselbund.</dd></div>
+        <div><dt data-en="Discover free plug-ins">Freie Plug-ins entdecken</dt><dd data-en="The Open Audio Stack catalogue shows free plug-ins you do not have yet and reports new versions of the ones you do.">Der Katalog Open Audio Stack zeigt freie Plug-ins, die du noch nicht hast, und meldet neue Versionen der installierten.</dd></div>
+        <div><dt data-en="Validate AUs">AU prüfen</dt><dd data-en="One click runs Apple’s auval and shows the result.">Ein Klick startet Apples Prüfprogramm auval und zeigt das Ergebnis.</dd></div>
+        <div><dt data-en="Tags and favourites">Tags und Favoriten</dt><dd data-en="Organise plug-ins in your own words and find them by search.">Ordne Plug-ins nach deinen Begriffen und finde sie über die Suche.</dd></div>
+        <div><dt data-en="Stays on your Mac">Bleibt auf deinem Mac</dt><dd data-en="No account. The app only goes online when you load the catalogue or look for updates.">Kein Konto. Ins Netz geht die App nur, wenn du den Katalog lädst oder Updates suchst.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sheet" id="laden" style="margin-top: 24px" aria-labelledby="laden-titel">
+    <div class="width">
+      <div class="get">
+        <div>
+          <h2 id="laden-titel" data-en="Download Studio Manager">Studio Manager laden</h2>
+          <p data-en="Version 0.2.0, an early release. Every change is built and tested automatically on a Mac, but not yet with many real plug-ins and devices.">Version 0.2.0, eine frühe Fassung. Sie wird bei jeder Änderung automatisch auf einem Mac gebaut und getestet, mit vielen echten Plug-ins und Geräten aber noch nicht.</p>
+          <div class="downloads">
+            <a href="https://github.com/manuklang/studio-manager/releases/download/v0.2.0/Studio-Manager-0.2.0-arm64.dmg">Mac (Apple-Chip)</a>
+            <a href="https://github.com/manuklang/studio-manager/releases/download/v0.2.0/Studio-Manager-0.2.0-x64.dmg">Mac (Intel)</a>
+            <a href="https://github.com/manuklang/studio-manager/releases/latest" data-en="All files">Alle Dateien</a>
+          </div>
+        </div>
+        <div>
+          <ol class="steps">
+            <li><div><h3 data-en="Open the DMG">DMG öffnen</h3><p data-en="Drag Studio Manager into the Applications folder.">Studio Manager in den Programme-Ordner ziehen.</p></div></li>
+            <li><div><h3 data-en="Allow it once">Einmal freigeben</h3><p data-en="The app is not notarised by Apple. Run this once in Terminal:">Die App ist nicht von Apple notarisiert. Gib einmal im Terminal ein:</p>
+              <div class="code"><code id="xattr">xattr -cr "/Applications/Studio Manager.app"</code><button type="button" data-copy="xattr" data-en="Copy">Kopieren</button></div></div></li>
+            <li><div><h3 data-en="Open it">Öffnen</h3><p data-en="The app reads your plug-in folders as soon as it starts. It changes nothing while doing so.">Die App liest deine Plug-in-Ordner gleich beim Start. Dabei ändert sie nichts.</p></div></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="questions" id="fragen">
+        <h2 data-en="Questions">Fragen</h2>
+        <details><summary data-en="Does the app delete plug-ins?">Löscht die App Plug-ins?</summary><p data-en="No. Plug-ins you switch off move to the folder “Plug-Ins (Unused)” and can be brought back at any time.">Nein. Abgeschaltete Plug-ins wandern in den Ordner „Plug-Ins (Unused)“ und lassen sich jederzeit zurückholen.</p></details>
+        <details><summary data-en="Does it find updates from every vendor?">Findet sie Updates für alle Hersteller?</summary><p data-en="No. It only checks free plug-ins listed in the Open Audio Stack catalogue. There is no open source of versions for commercial vendors.">Nein. Geprüft werden nur freie Plug-ins aus dem Katalog Open Audio Stack. Für kommerzielle Hersteller gibt es keine offene Quelle.</p></details>
+        <details><summary data-en="Does it install plug-ins?">Installiert sie Plug-ins?</summary><p data-en="No. It opens the vendor’s page and you download from there.">Nein. Sie öffnet die Seite des Herstellers, dort lädst du selbst.</p></details>
+        <details><summary data-en="Why is a plug-in reported missing although it is installed?">Warum fehlt ein Plug-in im Projekt, obwohl es installiert ist?</summary><p data-en="The check compares names. If the vendor renamed the plug-in, the app does not recognise it.">Verglichen werden die Namen. Hat der Hersteller das Plug-in umbenannt, erkennt die App es nicht.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="width">
+    <ul>
+      <li><a href="https://github.com/manuklang/studio-manager">GitHub</a></li>
+      <li><a href="https://github.com/manuklang/studio-manager/blob/HEAD/CHANGELOG.md" data-en="Changelog">Änderungen</a></li>
+      <li><a href="https://github.com/manuklang/studio-manager/blob/HEAD/LICENSE" data-en="Licence (MIT)">Lizenz (MIT)</a></li>
+      <li><a href="https://manuklang.github.io/djbox/">DJBOX</a></li>
+      <li><a href="https://manuklang.github.io/djbox/auto-tagger/">Auto-Tagger</a></li>
+      <li><a href="https://manuklang.github.io/swifty/">Swifty</a></li>
+      <li><a href="https://manuklang.github.io/flimmer/">Flimmer</a></li>
+    </ul>
+    <p data-en="The plug-ins in the pictures are made up. Rubik is used under the SIL Open Font License.">Die Plug-ins auf den Bildern sind erfunden. Die Schrift Rubik steht unter der SIL Open Font License.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { compareVersions, findInCatalog, outdated, slimRegistry } from '../src/shared/catalog.js';
-import { groupPlugins } from '../src/shared/plugins.js';
-import { checkProject, parseAbleton, parseReaper } from '../src/shared/projects.js';
+import { groupPlugins, sortGroups } from '../src/shared/plugins.js';
+import { checkProject, parseAbleton, parseReaper, projectUsage } from '../src/shared/projects.js';
 import { diffPlugins, readSnapshot, toSnapshot } from '../src/shared/snapshots.js';
 import { readProjects } from '../src/main/projects.js';
 import { Snapshots, Vault } from '../src/main/stores.js';
@@ -87,14 +87,30 @@ test('Tresor verschlüsselt und überschreibt nichts Unlesbares', async () => {
   const flip = (b) => Buffer.from(b.map((x) => x ^ 0x55));
   const crypto = { isEncryptionAvailable: () => true, encryptString: (s) => flip(Buffer.from(s)), decryptString: (b) => flip(b).toString() };
   const vault = new Vault(file, crypto);
-  await Promise.all([vault.add({ product: 'A', serial: 'GEHEIM-1' }), vault.add({ product: 'B' })]);
+  await Promise.all([vault.save({ product: 'A', serial: 'GEHEIM-1' }), vault.save({ product: 'B' })]);
   const list = await vault.list();
   assert.equal(list.length, 2);
   assert.ok(!JSON.stringify(list).includes('GEHEIM'));
   assert.equal(await vault.secret(list[0].id), 'GEHEIM-1');
   assert.ok(!(await fs.readFile(file, 'latin1')).includes('GEHEIM'));
+  await vault.save({ product: 'A2' }, list[0].id);
+  assert.equal((await vault.list())[0].product, 'A2');
+  assert.equal(await vault.secret(list[0].id), 'GEHEIM-1');
+  await assert.rejects(vault.save({ product: 'X' }, 'gibt-es-nicht'));
   await fs.writeFile(file, 'defekt');
-  await assert.rejects(vault.add({ product: 'C' }), /entschlüsseln/);
+  await assert.rejects(vault.save({ product: 'C' }), /entschlüsseln/);
   assert.equal(await fs.readFile(file, 'utf8'), 'defekt');
   await assert.rejects(new Vault(file, { ...crypto, isEncryptionAvailable: () => false }).list(), /Schlüsselbund/);
+});
+
+test('zeigt, welche Projekte ein Plug-in verwenden', () => {
+  const plugins = [plugin({ name: 'A', path: '/a.vst3' }), plugin({ name: 'A', format: 'AU', path: '/a.component' }), plugin({ name: 'B', path: '/b.vst3' })];
+  const usage = projectUsage([{ name: 'Herbst', used: [{ format: 'VST3', name: 'A', vendor: '', file: '' }] }], plugins);
+  assert.deepEqual([usage.get('/a.vst3'), usage.get('/a.component'), usage.get('/b.vst3')], [['Herbst'], ['Herbst'], undefined]);
+});
+
+test('sortiert nach Spalten', () => {
+  const groups = groupPlugins([plugin({ name: 'B', size: 5 }), plugin({ name: 'A', size: 1 }), plugin({ name: 'C', size: 5 })]);
+  const names = (...args) => sortGroups(groups, ...args).map((g) => g.name).join('');
+  assert.deepEqual([names(), names('name', true), names('size'), names('size', true)], ['ABC', 'CBA', 'BCA', 'ABC']);
 });

@@ -75,3 +75,8 @@ export function fillPorts(select, ports, first) {
   select.replaceChildren(el('option', { value: '' }, first), ...ports.map((p) => el('option', { value: p.id }, p.name)));
   select.value = ports.some((p) => p.id === keep) ? keep : '';
 }
+
+/** Filterknöpfe; `items` sind [Wert, Text, Anzahl]. Genau einer ist gewählt. */
+export function chips(box, items, value, onpick) {
+  box.replaceChildren(...items.map(([id, text, n]) => el('button', { type: 'button', className: 'pick', 'aria-pressed': String(id === value), 'data-pick': id, onclick: () => { onpick(id); box.querySelector(`[data-pick="${id}"]`)?.focus(); } }, n === undefined ? text : `${text} ${n}`)));
+}
