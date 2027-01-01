@@ -20,6 +20,9 @@ jobs:
       - run: npm test
       - run: npm run test:e2e
       - run: npm run dist
+        env:
+          # Sonst überspringt electron-builder in PRs das Signieren. Die Ad-hoc-Signatur braucht keine Geheimnisse.
+          CSC_FOR_PULL_REQUEST: 'true'
       - name: Signatur prüfen
         run: |
           for app in dist/mac*/*.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
