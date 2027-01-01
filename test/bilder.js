@@ -50,7 +50,7 @@ const sum = (128 - (bank.reduce((n, b) => n + b, 0) & 0x7f)) & 0x7f;
 const files = { 'DX7 Werksbank': [0xf0, 0x43, 0, 9, 0x20, 0, ...bank, sum, 0xf7], 'Juno-106 Bass': [0xf0, 0x41, 0x30, 0, 5, 1, 2, 3, 0xf7], 'Minilogue Szene': [0xf0, 0x42, 0x30, 1, 2, 3, 4, 0xf7] };
 for (const [name, bytes] of Object.entries(files)) await fs.writeFile(path.join(dir, `${name}.syx`), Uint8Array.from(bytes));
 
-const app = await _electron.launch({ executablePath: electronPath, args: ['.', ...(process.platform === 'linux' ? ['--no-sandbox', '--force-device-scale-factor=2'] : ['--use-mock-keychain'])], env: { ...process.env, STUDIO_MANAGER_TEST_DIR: dir } });
+const app = await _electron.launch({ executablePath: electronPath, args: ['.', ...(process.platform === 'linux' ? ['--no-sandbox'] : ['--use-mock-keychain'])], env: { ...process.env, STUDIO_MANAGER_TEST_DIR: dir } });
 try {
   const page = await app.firstWindow();
   await page.addInitScript(() => {
@@ -66,13 +66,16 @@ try {
   });
   await page.setViewportSize({ width: 1240, height: 800 });
   await page.reload();
+  // Doppelte Auflösung für Retina; page.screenshot liefert in Electron nur einfache.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1240, height: 800, deviceScaleFactor: 2, mobile: false });
   const shot = async (name) => {
     // Den Testordner aus den Pfaden nehmen, damit sie wie auf einem Mac aussehen.
     await page.evaluate((base) => { for (const n of document.querySelectorAll('.path')) n.textContent = n.textContent.replace(`${base}/root`, '').replace(`${base}/home`, '~').replace(base, '~'); document.activeElement.blur(); }, dir);
     await page.mouse.move(5, 5);
     await page.waitForTimeout(150);
     const png = path.join(dir, `${name}.png`);
-    await page.screenshot({ path: png });
+    await fs.writeFile(png, Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     execFileSync('convert', [png, '-define', 'webp:lossless=true', `${out}/${name}.webp`]);
     return png;
   };
