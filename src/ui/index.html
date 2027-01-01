@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+  <title>Studio Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="topbar">
+    <h1><img src="logo.svg" alt="" width="28" height="28">Studio Manager</h1>
+    <div class="top-actions">
+      <div id="midi-state" role="status"></div>
+      <button id="panic" class="danger" data-icon="stop" title="Alle Noten auf allen Ausgängen stoppen">Panic</button>
+    </div>
+  </div>
+  <nav aria-label="Bereiche">
+    <h2>Sammlung</h2>
+    <button data-view="plugins" data-icon="plugins" aria-current="page">Plug-ins</button>
+    <button data-view="history" data-icon="history">Verlauf</button>
+    <button data-view="projects" data-icon="projects">Projekte</button>
+    <button data-view="catalog" data-icon="catalog">Entdecken</button>
+    <button data-view="vault" data-icon="vault">Lizenzen</button>
+    <h2>Geräte</h2>
+    <button data-view="midi" data-icon="midi">MIDI</button>
+    <button data-view="sysex" data-icon="sysex">SysEx</button>
+  </nav>
+
+  <main>
+    <section id="plugins">
+      <div class="split">
+        <div class="card">
+          <header>
+            <h2>Plug-ins</h2><span class="grow" id="plugin-count" role="status"></span>
+            <input id="plugin-search" type="search" placeholder="Name, Hersteller, Tag" aria-label="Plug-ins durchsuchen">
+          </header>
+          <header>
+            <div class="chips" id="plugin-chips" role="group" aria-label="Zustand"></div>
+            <select id="plugin-filter" aria-label="Format und Art">
+              <option value="all">Alle Formate</option>
+              <option value="AU">AU</option><option value="VST3">VST3</option><option value="VST2">VST2</option><option value="CLAP">CLAP</option><option value="AAX">AAX</option>
+              <option value="instrument">Instrumente</option><option value="effect">Effekte</option><option value="midi">MIDI-Effekte</option>
+            </select>
+          </header>
+          <div class="scroll">
+            <table><thead><tr id="plugin-heads"></tr></thead><tbody id="plugin-rows"></tbody></table>
+            <p class="empty" id="plugin-empty" hidden></p>
+          </div>
+          <footer>
+            <button id="plugin-scan" data-icon="refresh">Neu scannen</button>
+            <button id="plugin-updates" data-icon="update">Updates suchen</button>
+            <span class="grow"></span>
+            <button id="plugin-export" data-icon="export">CSV exportieren</button>
+          </footer>
+        </div>
+        <aside id="plugin-detail" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section id="history" hidden>
+      <div class="card">
+      <header>
+        <h2>Verlauf</h2><span class="grow" id="history-count" role="status"></span>
+        <button id="history-import" data-icon="import">Importieren</button>
+        <button id="history-export" data-icon="export">Exportieren</button>
+        <button id="history-save" data-icon="save" class="primary">Stand sichern</button>
+      </header>
+      <header>
+        <label>Früher<select id="history-a"></select></label>
+        <label>Später<select id="history-b"></select></label>
+        <button id="history-remove" data-icon="trash" class="danger">Früheren Stand löschen</button>
+      </header>
+      <div class="scroll">
+        <table><thead><tr><th>Änderung</th><th>Plug-in</th><th>Format</th><th>Früher</th><th>Später</th></tr></thead><tbody id="history-rows"></tbody></table>
+        <p class="empty" id="history-empty"></p>
+      </div>
+      </div>
+    </section>
+
+    <section id="projects" hidden>
+      <div class="split">
+        <div class="card">
+          <header>
+            <h2>Projekte</h2><span class="grow" id="project-count" role="status"></span>
+            <button id="project-refresh" data-icon="refresh" hidden>Erneut prüfen</button>
+            <button id="project-open" data-icon="folder" class="primary">Projekte prüfen</button>
+          </header>
+          <div class="scroll">
+            <table><thead><tr><th>Projekt</th><th>DAW</th><th class="num">Plug-ins</th><th>Ergebnis</th></tr></thead><tbody id="project-rows"></tbody></table>
+            <p class="empty" id="project-empty">Wähl ein Ableton-Live-Set, ein REAPER-Projekt oder einen ganzen Ordner, oder zieh ihn ins Fenster. Du siehst dann, welche Plug-ins auf diesem Mac fehlen.</p>
+          </div>
+        </div>
+        <aside id="project-detail"></aside>
+      </div>
+    </section>
+
+    <section id="catalog" hidden>
+      <div class="card">
+      <header>
+        <h2>Entdecken</h2><span class="grow" id="catalog-count" role="status"></span>
+        <input id="catalog-search" type="search" placeholder="Freie Plug-ins durchsuchen" aria-label="Katalog durchsuchen">
+        <button id="catalog-load" class="primary">Katalog laden</button>
+      </header>
+      <header>
+        <div class="chips" id="catalog-chips" role="group" aria-label="Art"></div>
+        <label class="check"><input id="catalog-new" type="checkbox" checked>Nur nicht installierte</label>
+      </header>
+      <div class="scroll">
+        <table><thead><tr><th>Plug-in</th><th>Beschreibung</th><th>Version</th><th>Lizenz</th><th></th></tr></thead><tbody id="catalog-rows"></tbody></table>
+        <p class="empty" id="catalog-empty"></p>
+      </div>
+      </div>
+    </section>
+
+    <section id="vault" hidden>
+      <div class="split">
+        <div class="card">
+          <header>
+            <h2>Lizenzen</h2><span class="grow" id="vault-count" role="status"></span>
+            <input id="vault-search" type="search" placeholder="Lizenzen durchsuchen" aria-label="Lizenzen durchsuchen">
+          </header>
+          <div class="scroll">
+            <table><thead><tr><th>Produkt</th><th>Konto</th><th>Seriennummer</th><th></th></tr></thead><tbody id="vault-rows"></tbody></table>
+            <p class="empty" id="vault-empty"></p>
+          </div>
+        </div>
+        <aside>
+          <form id="vault-form">
+            <h2 id="vault-title">Neue Lizenz</h2>
+            <label>Produkt<input name="product" list="vault-products" required></label>
+            <label>Hersteller<input name="vendor"></label>
+            <label>Konto oder E-Mail<input name="account"></label>
+            <label>Seriennummer<input name="serial" type="password" autocomplete="off"></label>
+            <label>Notiz<textarea name="note"></textarea></label>
+            <div class="actions"><button class="primary" id="vault-save" data-icon="save">Sichern</button><button type="button" id="vault-cancel" hidden>Abbrechen</button></div>
+            <p class="muted">Einträge liegen verschlüsselt auf diesem Mac. Den Schlüssel verwahrt der Schlüsselbund.</p>
+            <datalist id="vault-products"></datalist>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <section id="midi" hidden>
+      <div class="split even">
+        <div class="column dark">
+          <header>
+            <h2 class="grow">Verbindungen</h2>
+            <select id="scene-list" aria-label="Szene laden"></select>
+            <button id="scene-save" data-icon="save">Sichern</button>
+            <button id="scene-delete" class="icon-only" data-icon="trash" title="Szene löschen" aria-label="Szene löschen"></button>
+          </header>
+          <form id="route-form">
+            <label><span class="port"><span class="badge in" aria-hidden="true">IN</span>Von</span><select id="route-from" required></select></label>
+            <label><span class="port"><span class="badge out" aria-hidden="true">OUT</span>Nach</span><select id="route-to" required></select></label>
+            <button class="primary" data-icon="link">Verbinden</button>
+          </form>
+          <div class="scroll" id="routes"></div>
+        </div>
+        <div class="card">
+          <header>
+            <h2 class="grow">Monitor</h2>
+            <select id="monitor-port" aria-label="Eingang"></select>
+            <select id="monitor-kind" aria-label="Art">
+              <option value="all">Alles ohne Clock</option><option value="note">Noten</option><option value="cc">Controller</option><option value="program">Programmwechsel</option><option value="sysex">SysEx</option><option value="clock">Clock</option>
+            </select>
+            <button id="monitor-pause" class="icon-only" data-icon="pause" title="Anhalten" aria-label="Anhalten"></button>
+            <button id="monitor-clear" class="icon-only" data-icon="trash" title="Leeren" aria-label="Leeren"></button>
+          </header>
+          <div class="scroll">
+            <table class="mono"><thead><tr><th>Zeit</th><th>Eingang</th><th>Kanal</th><th>Art</th><th>Inhalt</th></tr></thead><tbody id="monitor-rows"></tbody></table>
+            <p class="empty" id="monitor-empty">Spiel eine Note oder dreh an einem Regler. Die Nachrichten erscheinen hier.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sysex" hidden>
+      <div class="bar">
+        <label><span class="port"><span class="badge in" aria-hidden="true">IN</span>Eingang</span><select id="sysex-in"></select></label>
+        <button id="sysex-record" data-icon="record">Aufnehmen</button>
+        <label><span class="port"><span class="badge out" aria-hidden="true">OUT</span>Ausgang</span><select id="sysex-out"></select></label>
+        <button id="sysex-identify" data-icon="device">Gerät abfragen</button>
+        <label>Pause je Nachricht<span class="unit"><input id="sysex-gap" type="number" min="0" max="5000" value="100"> ms</span></label>
+        <p id="sysex-status" role="status">Bereit</p>
+      </div>
+      <div class="split">
+        <div class="card">
+          <header>
+            <h2>SysEx-Dumps</h2><span class="grow" id="sysex-count" role="status"></span>
+            <input id="sysex-search" type="search" placeholder="Name, Hersteller, Notiz" aria-label="Dumps durchsuchen">
+            <button id="sysex-import" data-icon="import">Importieren</button>
+          </header>
+          <div class="scroll">
+            <table><thead><tr><th>Name</th><th>Hersteller</th><th class="num">Nachrichten</th><th class="num">Größe</th><th>Gesichert</th></tr></thead><tbody id="sysex-rows"></tbody></table>
+            <p class="empty" id="sysex-empty"></p>
+          </div>
+        </div>
+        <aside id="sysex-detail"></aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dialog"><form method="dialog"><p id="dialog-text"></p><input id="dialog-input" aria-labelledby="dialog-text"><menu><button value="">Abbrechen</button><button id="dialog-ok" value="ok" class="primary"></button></menu></form></dialog>
+  <p id="drop" hidden>Projekte oder SysEx-Dateien ablegen</p>
+  <p id="toast" role="alert" hidden></p>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

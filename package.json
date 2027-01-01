@@ -1,0 +1,50 @@
+{
+  "name": "studio-manager",
+  "productName": "Studio Manager",
+  "version": "0.2.0",
+  "description": "Plug-in-, MIDI- und SysEx-Verwaltung für macOS",
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "node test/e2e.js",
+    "dist": "electron-builder --mac --publish never",
+    "bilder": "node test/bilder.js"
+  },
+  "build": {
+    "appId": "app.studiomanager.desktop",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "artifactName": "Studio-Manager-${version}-${arch}.${ext}"
+  },
+  "dependencies": {
+    "bplist-parser": "^0.9.0",
+    "plist": "^6.0.5"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  },
+  "author": "Manuel Michel",
+  "license": "MIT"
+}

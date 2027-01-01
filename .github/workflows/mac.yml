@@ -1,0 +1,58 @@
+name: Mac
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run dist
+        env:
+          # Sonst überspringt electron-builder in PRs das Signieren. Die Ad-hoc-Signatur braucht keine Geheimnisse.
+          CSC_FOR_PULL_REQUEST: 'true'
+      - name: Signatur prüfen
+        run: |
+          for app in dist/mac*/*.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-manager-mac
+          path: |
+            dist/*.dmg
+            test-output/*.png
+          if-no-files-found: warn
+
+  # Nach dem Zusammenführen: ein Release je Versionsnummer, mit den geprüften DMGs.
+  release:
+    needs: app
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-manager-mac
+          path: mac
+      - name: Release anlegen
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if gh release view "v$version" >/dev/null 2>&1; then echo "v$version gibt es schon."; exit 0; fi
+          awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          gh release create "v$version" mac/dist/*.dmg --target "$GITHUB_SHA" --title "Studio Manager $version" --notes-file notes.md
